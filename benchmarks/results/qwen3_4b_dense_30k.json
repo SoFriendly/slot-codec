@@ -1,0 +1,178 @@
+[
+  {
+    "label": "raw",
+    "codec": "raw",
+    "quality": null,
+    "raw_bytes": 4385670724,
+    "compressed_bytes": 4385670724,
+    "ratio": 1.0,
+    "encode_s": 0.0,
+    "decode_s": 0.0,
+    "shell_exact": true,
+    "bit_exact": true,
+    "rmse": 0.0,
+    "max_abs_err": 0.0,
+    "mean_cosine": 1.0,
+    "passed": 10,
+    "exact_matches": 11,
+    "failed": [
+      "revised_hw_budget"
+    ]
+  },
+  {
+    "label": "zstd",
+    "codec": "zstd",
+    "quality": null,
+    "raw_bytes": 4385670724,
+    "compressed_bytes": 4017977323,
+    "ratio": 1.092,
+    "encode_s": 14.6,
+    "decode_s": 13.96,
+    "shell_exact": true,
+    "bit_exact": true,
+    "rmse": 0.0,
+    "max_abs_err": 0.0,
+    "mean_cosine": 1.0,
+    "passed": 10,
+    "exact_matches": 11,
+    "failed": [
+      "revised_hw_budget"
+    ]
+  },
+  {
+    "label": "q8-zstd",
+    "codec": "q8-zstd",
+    "quality": null,
+    "raw_bytes": 4385670724,
+    "compressed_bytes": 1917572846,
+    "ratio": 2.287,
+    "encode_s": 12.81,
+    "decode_s": 13.68,
+    "shell_exact": true,
+    "bit_exact": false,
+    "rmse": 0.017012,
+    "max_abs_err": 1.25,
+    "mean_cosine": 0.999958,
+    "passed": 10,
+    "exact_matches": 9,
+    "failed": [
+      "revised_hw_budget"
+    ]
+  },
+  {
+    "label": "lut4-zstd",
+    "codec": "lut4-zstd",
+    "quality": null,
+    "raw_bytes": 4385670724,
+    "compressed_bytes": 1036157161,
+    "ratio": 4.233,
+    "encode_s": 44.83,
+    "decode_s": 7.37,
+    "shell_exact": true,
+    "bit_exact": false,
+    "rmse": 0.65721,
+    "max_abs_err": 134.625,
+    "mean_cosine": 0.986844,
+    "passed": 1,
+    "exact_matches": 1,
+    "failed": [
+      "buried_lab_lot",
+      "buried_archive_drawer",
+      "buried_moss_log",
+      "revised_solstice_db",
+      "revised_hw_budget",
+      "revised_shuttle_time",
+      "tentative_guard_city",
+      "ruled_out_redis",
+      "ruled_out_graphql",
+      "synthesis_solstice_card"
+    ]
+  },
+  {
+    "label": "hevc10_q50",
+    "codec": "hevc10",
+    "quality": 50,
+    "raw_bytes": 4385670724,
+    "compressed_bytes": 547172402,
+    "ratio": 8.015,
+    "encode_s": 8.17,
+    "decode_s": 14.15,
+    "shell_exact": true,
+    "bit_exact": false,
+    "rmse": 0.487405,
+    "max_abs_err": 107.125,
+    "mean_cosine": 0.96522,
+    "passed": 3,
+    "exact_matches": 1,
+    "failed": [
+      "buried_lab_lot",
+      "buried_archive_drawer",
+      "revised_solstice_db",
+      "revised_hw_budget",
+      "revised_shuttle_time",
+      "ruled_out_redis",
+      "ruled_out_graphql",
+      "synthesis_solstice_card"
+    ]
+  },
+  {
+    "label": "hevc10_q65",
+    "codec": "hevc10",
+    "quality": 65,
+    "raw_bytes": 4385670724,
+    "compressed_bytes": 1028403466,
+    "ratio": 4.265,
+    "encode_s": 8.41,
+    "decode_s": 15.53,
+    "shell_exact": true,
+    "bit_exact": false,
+    "rmse": 0.176894,
+    "max_abs_err": 37.5,
+    "mean_cosine": 0.995619,
+    "passed": 10,
+    "exact_matches": 8,
+    "failed": [
+      "revised_hw_budget"
+    ]
+  },
+  {
+    "label": "hevc10_q75",
+    "codec": "hevc10",
+    "quality": 75,
+    "raw_bytes": 4385670724,
+    "compressed_bytes": 1346277567,
+    "ratio": 3.258,
+    "encode_s": 8.5,
+    "decode_s": 17.91,
+    "shell_exact": true,
+    "bit_exact": false,
+    "rmse": 0.08937,
+    "max_abs_err": 15.375,
+    "mean_cosine": 0.998904,
+    "passed": 10,
+    "exact_matches": 8,
+    "failed": [
+      "revised_hw_budget"
+    ]
+  },
+  {
+    "label": "hevc10_q85",
+    "codec": "hevc10",
+    "quality": 85,
+    "raw_bytes": 4385670724,
+    "compressed_bytes": 1736911728,
+    "ratio": 2.525,
+    "encode_s": 8.6,
+    "decode_s": 21.01,
+    "shell_exact": true,
+    "bit_exact": false,
+    "rmse": 0.039482,
+    "max_abs_err": 6.5,
+    "mean_cosine": 0.999786,
+    "passed": 10,
+    "exact_matches": 8,
+    "failed": [
+      "revised_hw_budget"
+    ]
+  }
+]

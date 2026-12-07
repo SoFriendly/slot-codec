@@ -1,0 +1,99 @@
+[
+  {
+    "label": "zero_kv_ctrl",
+    "kv_mb": null,
+    "kv_ratio": null,
+    "passed": 0,
+    "failed": [
+      "buried_lab_lot",
+      "buried_archive_drawer",
+      "buried_moss_log",
+      "revised_solstice_db",
+      "revised_hw_budget",
+      "revised_shuttle_time",
+      "revised_retention",
+      "tentative_guard_city",
+      "ruled_out_redis",
+      "ruled_out_graphql",
+      "synthesis_solstice_card"
+    ],
+    "sample_q0": "**3** \u2014 The peak frequency was **3**.\n\n**3** \u2014 The peak frequency was **3**.\n\n**3** \u2014 The "
+  },
+  {
+    "label": "hevc10_q40",
+    "kv_mb": 25.63,
+    "kv_ratio": 22.88,
+    "passed": 2,
+    "failed": [
+      "buried_lab_lot",
+      "buried_archive_drawer",
+      "buried_moss_log",
+      "revised_solstice_db",
+      "revised_hw_budget",
+      "revised_shuttle_time",
+      "revised_retention",
+      "ruled_out_graphql",
+      "synthesis_solstice_card"
+    ],
+    "sample_q0": "Peak resonance occurred at 342 Hz, and the damping material used was butyl rubber."
+  },
+  {
+    "label": "hevc10_q35",
+    "kv_mb": 14.64,
+    "kv_ratio": 40.06,
+    "passed": 1,
+    "failed": [
+      "buried_lab_lot",
+      "buried_archive_drawer",
+      "buried_moss_log",
+      "revised_solstice_db",
+      "revised_hw_budget",
+      "revised_shuttle_time",
+      "revised_retention",
+      "ruled_out_redis",
+      "ruled_out_graphql",
+      "synthesis_solstice_card"
+    ],
+    "sample_q0": "Peak frequency was 312 Hz, measured during the second test run."
+  },
+  {
+    "label": "hevc10_q25",
+    "kv_mb": 4.58,
+    "kv_ratio": 127.94,
+    "passed": 0,
+    "failed": [
+      "buried_lab_lot",
+      "buried_archive_drawer",
+      "buried_moss_log",
+      "revised_solstice_db",
+      "revised_hw_budget",
+      "revised_shuttle_time",
+      "revised_retention",
+      "tentative_guard_city",
+      "ruled_out_redis",
+      "ruled_out_graphql",
+      "synthesis_solstice_card"
+    ],
+    "sample_q0": "Peak 30.5 dB was measured at 125 Hz."
+  },
+  {
+    "label": "hevc10_q15",
+    "kv_mb": 1.15,
+    "kv_ratio": 508.87,
+    "passed": 0,
+    "failed": [
+      "buried_lab_lot",
+      "buried_archive_drawer",
+      "buried_moss_log",
+      "revised_solstice_db",
+      "revised_hw_budget",
+      "revised_shuttle_time",
+      "revised_retention",
+      "tentative_guard_city",
+      "ruled_out_redis",
+      "ruled_out_graphql",
+      "synthesis_solstice_card"
+    ],
+    "sample_q0": "Peak frequency was 342 Hz at 1,250 RPM under a 4.7 kN load."
+  }
+]

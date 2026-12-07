@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "slot-codec"
+version = "0.1.0"
+description = "Hardware video-codec (Apple Media Engine 10-bit HEVC), 4-bit LUT, temporal error-diffusion, and progressive bit-plane compression for llama.cpp KV slot state files"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26",
+]
+
+[project.scripts]
+slot-codec = "slot_codec.cli:main"
+slot-codec-bench = "slot_codec.bench:main"
+slot-codec-inspect = "slot_codec.slot_format:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/slot_codec"]

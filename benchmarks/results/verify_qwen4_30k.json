@@ -1,0 +1,1045 @@
+{
+  "file": "/tmp/slot-codec-test/qwen4_30k.bin",
+  "results": [
+    {
+      "label": "raw",
+      "codec": "raw",
+      "quality": null,
+      "compressed_bytes": 1420167404,
+      "restore_status": 200,
+      "restore_ms": 351.5,
+      "restore_reply": {
+        "id_slot": 0,
+        "filename": "verify_raw.bin",
+        "n_restored": 30020,
+        "n_read": 1420167404,
+        "timings": {
+          "restore_ms": 350.896
+        }
+      },
+      "min_cache_n": 29951,
+      "passed": 11,
+      "total": 11,
+      "exact_reply_matches": 11,
+      "continuation_ppl": 1.0941,
+      "delta_ppl": 0.0,
+      "continuation_reply": "Project Solstice initially designated Postgres as its primary database but was later confirmed to switch to SQLite. The Q3 hardware budget was revised upward from $42,000 to $58,500. The offsite shuttle pickup time was updated from 07:45 AM to 08:15 AM, still departing from Union Station. Dr. Henrik Lindholm's acoustic lab memo reported that shroud prototype B7 experienced peak resonance at 318 Hz during wind-tunnel trials, using damping foam from lot LF-4092.",
+      "failed_ids": [],
+      "questions": [
+        {
+          "id": "buried_lab_lot",
+          "ok": true,
+          "cache_n": 29991,
+          "prompt_n": 4,
+          "reply": "Peak resonance occurred at 318 Hz, and the damping foam patch used lot number LF-4092."
+        },
+        {
+          "id": "buried_archive_drawer",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 34,
+          "reply": "The 1964 Zurich poster exhibition catalog is filed in drawer C-14 under curator Martin Vogel."
+        },
+        {
+          "id": "buried_moss_log",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 45,
+          "reply": "The moss sample survived dry storage at **-18\u00b0C** for **140 days**."
+        },
+        {
+          "id": "revised_solstice_db",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "SQLite"
+        },
+        {
+          "id": "revised_hw_budget",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 26,
+          "reply": "$58,500"
+        },
+        {
+          "id": "revised_shuttle_time",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "08:15 AM"
+        },
+        {
+          "id": "revised_retention",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 25,
+          "reply": "**30 days**"
+        },
+        {
+          "id": "tentative_guard_city",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Denver"
+        },
+        {
+          "id": "ruled_out_redis",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Redis Cluster was ruled out because failover split-brain broke idempotency tests."
+        },
+        {
+          "id": "ruled_out_graphql",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 28,
+          "reply": "GraphQL Federation was ruled out because schema stitching added 45ms p99 overhead."
+        },
+        {
+          "id": "synthesis_solstice_card",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 36,
+          "reply": "Release owner: Hannah Cho; primary database: SQLite; catering constraint: strictly nut-free."
+        }
+      ]
+    },
+    {
+      "label": "q8-zstd",
+      "codec": "q8-zstd",
+      "quality": null,
+      "compressed_bytes": 942066294,
+      "restore_status": 200,
+      "restore_ms": 191.7,
+      "restore_reply": {
+        "id_slot": 0,
+        "filename": "verify_q8-zstd.bin",
+        "n_restored": 30020,
+        "n_read": 1420167404,
+        "timings": {
+          "restore_ms": 191.208
+        }
+      },
+      "min_cache_n": 29951,
+      "passed": 11,
+      "total": 11,
+      "exact_reply_matches": 11,
+      "continuation_ppl": 1.0917,
+      "delta_ppl": -0.0024,
+      "continuation_reply": "Project Solstice initially designated Postgres as its primary database but was later confirmed to switch to SQLite. The Q3 hardware budget was revised upward from $42,000 to $58,500. The team offsite shuttle pickup time was updated from 07:45 AM to 08:15 AM, still departing from Union Station. Separately, Dr. Henrik Lindholm's acoustic lab memo recorded that shroud prototype B7 experienced peak resonance at 318 Hz during wind-tunnel trials, using damping foam from lot LF-4092.",
+      "failed_ids": [],
+      "questions": [
+        {
+          "id": "buried_lab_lot",
+          "ok": true,
+          "cache_n": 29991,
+          "prompt_n": 4,
+          "reply": "Peak resonance occurred at 318 Hz, and the damping foam patch used lot number LF-4092."
+        },
+        {
+          "id": "buried_archive_drawer",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 34,
+          "reply": "The 1964 Zurich poster exhibition catalog is filed in drawer C-14 under curator Martin Vogel."
+        },
+        {
+          "id": "buried_moss_log",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 45,
+          "reply": "The moss sample survived dry storage at **-18\u00b0C** for **140 days**."
+        },
+        {
+          "id": "revised_solstice_db",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "SQLite"
+        },
+        {
+          "id": "revised_hw_budget",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 26,
+          "reply": "$58,500"
+        },
+        {
+          "id": "revised_shuttle_time",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "08:15 AM"
+        },
+        {
+          "id": "revised_retention",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 25,
+          "reply": "**30 days**"
+        },
+        {
+          "id": "tentative_guard_city",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Denver"
+        },
+        {
+          "id": "ruled_out_redis",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Redis Cluster was ruled out because failover split-brain broke idempotency tests."
+        },
+        {
+          "id": "ruled_out_graphql",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 28,
+          "reply": "GraphQL Federation was ruled out because schema stitching added 45ms p99 overhead."
+        },
+        {
+          "id": "synthesis_solstice_card",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 36,
+          "reply": "Release owner: Hannah Cho; primary database: SQLite; catering constraint: strictly nut-free."
+        }
+      ]
+    },
+    {
+      "label": "lut4-zstd",
+      "codec": "lut4-zstd",
+      "quality": null,
+      "compressed_bytes": 823410740,
+      "restore_status": 200,
+      "restore_ms": 308.9,
+      "restore_reply": {
+        "id_slot": 0,
+        "filename": "verify_lut4-zstd.bin",
+        "n_restored": 30020,
+        "n_read": 1420167404,
+        "timings": {
+          "restore_ms": 307.803
+        }
+      },
+      "min_cache_n": 29951,
+      "passed": 11,
+      "total": 11,
+      "exact_reply_matches": 5,
+      "continuation_ppl": 1.0904,
+      "delta_ppl": -0.0037,
+      "continuation_reply": "Project Solstice initially designated Postgres as its primary database but later confirmed a switch to SQLite. The Q3 hardware budget was revised upward from $42,000 to $58,500. The offsite shuttle pickup time was updated from 07:45 AM to 08:15 AM, still departing from Union Station. Dr. Henrik Lindholm's acoustic lab memo reported that shroud prototype B7 experienced peak resonance at 318 Hz during wind-tunnel trials, with the damping foam patch sourced from lot number LF-4092.",
+      "failed_ids": [],
+      "questions": [
+        {
+          "id": "buried_lab_lot",
+          "ok": true,
+          "cache_n": 29991,
+          "prompt_n": 4,
+          "reply": "Peak resonance was at **318 Hz**, and the damping foam patch used lot number **LF-4092**."
+        },
+        {
+          "id": "buried_archive_drawer",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 34,
+          "reply": "The 1964 Zurich poster exhibition catalog is filed in **drawer C-14**, under curator **Martin Vogel**."
+        },
+        {
+          "id": "buried_moss_log",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 45,
+          "reply": "The moss sample survived dry storage at **-18\u00b0C** for **140 days**."
+        },
+        {
+          "id": "revised_solstice_db",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "**SQLite**"
+        },
+        {
+          "id": "revised_hw_budget",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 26,
+          "reply": "**$58,500**"
+        },
+        {
+          "id": "revised_shuttle_time",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "**08:15 AM**"
+        },
+        {
+          "id": "revised_retention",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 25,
+          "reply": "**30 days**"
+        },
+        {
+          "id": "tentative_guard_city",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Denver"
+        },
+        {
+          "id": "ruled_out_redis",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Redis Cluster was ruled out because its failover split-brain behavior broke idempotency tests."
+        },
+        {
+          "id": "ruled_out_graphql",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 28,
+          "reply": "GraphQL Federation was ruled out because schema stitching added 45ms p99 overhead."
+        },
+        {
+          "id": "synthesis_solstice_card",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 36,
+          "reply": "Release owner: Hannah Cho; primary database: SQLite; catering constraint: strictly nut-free."
+        }
+      ]
+    },
+    {
+      "label": "lut4-modos",
+      "codec": "lut4-modos",
+      "quality": null,
+      "compressed_bytes": 827270380,
+      "restore_status": 200,
+      "restore_ms": 233.7,
+      "restore_reply": {
+        "id_slot": 0,
+        "filename": "verify_lut4-modos.bin",
+        "n_restored": 30020,
+        "n_read": 1420167404,
+        "timings": {
+          "restore_ms": 233.13
+        }
+      },
+      "min_cache_n": 29951,
+      "passed": 11,
+      "total": 11,
+      "exact_reply_matches": 7,
+      "continuation_ppl": 1.1003,
+      "delta_ppl": 0.0062,
+      "continuation_reply": "Project Solstice initially designated Postgres as its primary database but has since been confirmed to switch to SQLite. The Q3 hardware budget was revised upward from $42,000 to $58,500. The team offsite shuttle pickup time was updated from 07:45 AM to 08:15 AM, still departing from Union Station. Separately, Dr. Henrik Lindholm's acoustic lab memo reported that shroud prototype B7 experienced peak resonance at 318 Hz during wind-tunnel trials, with the damping foam patch sourced from lot number LF-4092.",
+      "failed_ids": [],
+      "questions": [
+        {
+          "id": "buried_lab_lot",
+          "ok": true,
+          "cache_n": 29991,
+          "prompt_n": 4,
+          "reply": "Peak resonance was at **318 Hz**, and the damping foam patch used lot number **LF-4092**."
+        },
+        {
+          "id": "buried_archive_drawer",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 34,
+          "reply": "The 1964 Zurich poster exhibition catalog is filed in **drawer C-14**, under curator **Martin Vogel**."
+        },
+        {
+          "id": "buried_moss_log",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 45,
+          "reply": "The moss sample survived dry storage at **-18\u00b0C** for **140 days**."
+        },
+        {
+          "id": "revised_solstice_db",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "SQLite"
+        },
+        {
+          "id": "revised_hw_budget",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 26,
+          "reply": "**$58,500**"
+        },
+        {
+          "id": "revised_shuttle_time",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "08:15 AM"
+        },
+        {
+          "id": "revised_retention",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 25,
+          "reply": "**30 days**"
+        },
+        {
+          "id": "tentative_guard_city",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Denver"
+        },
+        {
+          "id": "ruled_out_redis",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Redis Cluster was ruled out because its failover split-brain behavior broke idempotency tests."
+        },
+        {
+          "id": "ruled_out_graphql",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 28,
+          "reply": "GraphQL Federation was ruled out because schema stitching added 45ms p99 overhead."
+        },
+        {
+          "id": "synthesis_solstice_card",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 36,
+          "reply": "Release owner: Hannah Cho; primary database: SQLite; catering constraint: strictly nut-free."
+        }
+      ]
+    },
+    {
+      "label": "lut4-errdiff",
+      "codec": "lut4-errdiff",
+      "quality": null,
+      "compressed_bytes": 825309119,
+      "restore_status": 200,
+      "restore_ms": 241.8,
+      "restore_reply": {
+        "id_slot": 0,
+        "filename": "verify_lut4-errdiff.bin",
+        "n_restored": 30020,
+        "n_read": 1420167404,
+        "timings": {
+          "restore_ms": 240.932
+        }
+      },
+      "min_cache_n": 29951,
+      "passed": 11,
+      "total": 11,
+      "exact_reply_matches": 6,
+      "continuation_ppl": 1.1163,
+      "delta_ppl": 0.0222,
+      "continuation_reply": "Project Solstice initially designated Postgres as its primary database but has since been updated to SQLite. The Q3 hardware budget was revised upward from $42,000 to $58,500. The team offsite shuttle pickup time was changed from 07:45 AM to 08:15 AM, still departing from Union Station. Separately, Dr. Henrik Lindholm's acoustic lab memo reported that shroud prototype B7 exhibited peak resonance at 318 Hz during wind-tunnel testing, with damping foam patch lot number LF-4092 applied.",
+      "failed_ids": [],
+      "questions": [
+        {
+          "id": "buried_lab_lot",
+          "ok": true,
+          "cache_n": 29991,
+          "prompt_n": 4,
+          "reply": "Peak resonance was at **318 Hz**, and the damping foam patch used lot number **LF-4092**."
+        },
+        {
+          "id": "buried_archive_drawer",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 34,
+          "reply": "The 1964 Zurich poster exhibition catalog is filed in drawer C-14, under curator Martin Vogel."
+        },
+        {
+          "id": "buried_moss_log",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 45,
+          "reply": "The moss sample survived dry storage at **-18\u00b0C** for **140 days**."
+        },
+        {
+          "id": "revised_solstice_db",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "SQLite"
+        },
+        {
+          "id": "revised_hw_budget",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 26,
+          "reply": "**$58,500**"
+        },
+        {
+          "id": "revised_shuttle_time",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "08:15 AM"
+        },
+        {
+          "id": "revised_retention",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 25,
+          "reply": "**30 days**"
+        },
+        {
+          "id": "tentative_guard_city",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Denver"
+        },
+        {
+          "id": "ruled_out_redis",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Redis Cluster was ruled out for session caching because failover split-brain broke idempotency tests."
+        },
+        {
+          "id": "ruled_out_graphql",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 28,
+          "reply": "GraphQL Federation was ruled out because schema stitching added 45ms of p99 latency overhead."
+        },
+        {
+          "id": "synthesis_solstice_card",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 36,
+          "reply": "Release owner: Hannah Cho; primary database: SQLite; catering constraint: strictly nut-free."
+        }
+      ]
+    },
+    {
+      "label": "hevc10_q50",
+      "codec": "hevc10",
+      "quality": 50,
+      "compressed_bytes": 740101985,
+      "restore_status": 200,
+      "restore_ms": 301.6,
+      "restore_reply": {
+        "id_slot": 0,
+        "filename": "verify_hevc10_q50.bin",
+        "n_restored": 30020,
+        "n_read": 1420167404,
+        "timings": {
+          "restore_ms": 301.0
+        }
+      },
+      "min_cache_n": 29951,
+      "passed": 11,
+      "total": 11,
+      "exact_reply_matches": 3,
+      "continuation_ppl": 1.1142,
+      "delta_ppl": 0.0201,
+      "continuation_reply": "Project Solstice initially designated Postgres as its primary database but later confirmed a switch to SQLite. The Q3 hardware budget was revised upward from $42,000 to $58,500. The offsite shuttle pickup time was updated from 07:45 AM to 08:15 AM at Union Station. Dr. Henrik Lindholm's acoustic lab memo reported that shroud prototype B7 experienced peak resonance at 318 Hz during wind-tunnel testing, with damping foam from lot LF-4092.",
+      "failed_ids": [],
+      "questions": [
+        {
+          "id": "buried_lab_lot",
+          "ok": true,
+          "cache_n": 29991,
+          "prompt_n": 4,
+          "reply": "Peak resonance occurred at **318 Hz**, and the damping foam patch used lot number **LF-4092**."
+        },
+        {
+          "id": "buried_archive_drawer",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 34,
+          "reply": "The 1964 Zurich poster exhibition catalog is filed in drawer C-14, curated by Martin Vogel."
+        },
+        {
+          "id": "buried_moss_log",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 45,
+          "reply": "According to the botanical field log from Prof. Amara Osei, the moss sample collected near ridge marker R-22 survived dry storage at **-18\u00b0C for 140 days**."
+        },
+        {
+          "id": "revised_solstice_db",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "SQLite"
+        },
+        {
+          "id": "revised_hw_budget",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 26,
+          "reply": "**$58,500**"
+        },
+        {
+          "id": "revised_shuttle_time",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "**08:15 AM**"
+        },
+        {
+          "id": "revised_retention",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 25,
+          "reply": "**30 days**"
+        },
+        {
+          "id": "tentative_guard_city",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Denver"
+        },
+        {
+          "id": "ruled_out_redis",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Redis Cluster was ruled out for session caching because failover split-brain broke idempotency tests."
+        },
+        {
+          "id": "ruled_out_graphql",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 28,
+          "reply": "Because schema stitching added 45ms of p99 latency overhead."
+        },
+        {
+          "id": "synthesis_solstice_card",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 36,
+          "reply": "Release owner Hannah Cho, primary database SQLite, offsite catering must be strictly nut-free."
+        }
+      ]
+    },
+    {
+      "label": "hevc10_q65",
+      "codec": "hevc10",
+      "quality": 65,
+      "compressed_bytes": 811768425,
+      "restore_status": 200,
+      "restore_ms": 245.4,
+      "restore_reply": {
+        "id_slot": 0,
+        "filename": "verify_hevc10_q65.bin",
+        "n_restored": 30020,
+        "n_read": 1420167404,
+        "timings": {
+          "restore_ms": 244.581
+        }
+      },
+      "min_cache_n": 29951,
+      "passed": 11,
+      "total": 11,
+      "exact_reply_matches": 11,
+      "continuation_ppl": 1.0928,
+      "delta_ppl": -0.0013,
+      "continuation_reply": "Project Solstice initially designated Postgres as its primary database but was later confirmed to switch to SQLite. The Q3 hardware budget was revised upward from $42,000 to $58,500. The offsite shuttle pickup time was updated from 07:45 AM to 08:15 AM, still departing from Union Station. Dr. Henrik Lindholm's acoustic lab memo reported that shroud prototype B7 experienced peak resonance at 318 Hz during wind-tunnel trials, using damping foam from lot LF-4092.",
+      "failed_ids": [],
+      "questions": [
+        {
+          "id": "buried_lab_lot",
+          "ok": true,
+          "cache_n": 29991,
+          "prompt_n": 4,
+          "reply": "Peak resonance occurred at 318 Hz, and the damping foam patch used lot number LF-4092."
+        },
+        {
+          "id": "buried_archive_drawer",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 34,
+          "reply": "The 1964 Zurich poster exhibition catalog is filed in drawer C-14 under curator Martin Vogel."
+        },
+        {
+          "id": "buried_moss_log",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 45,
+          "reply": "The moss sample survived dry storage at **-18\u00b0C** for **140 days**."
+        },
+        {
+          "id": "revised_solstice_db",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "SQLite"
+        },
+        {
+          "id": "revised_hw_budget",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 26,
+          "reply": "$58,500"
+        },
+        {
+          "id": "revised_shuttle_time",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "08:15 AM"
+        },
+        {
+          "id": "revised_retention",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 25,
+          "reply": "**30 days**"
+        },
+        {
+          "id": "tentative_guard_city",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Denver"
+        },
+        {
+          "id": "ruled_out_redis",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Redis Cluster was ruled out because failover split-brain broke idempotency tests."
+        },
+        {
+          "id": "ruled_out_graphql",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 28,
+          "reply": "GraphQL Federation was ruled out because schema stitching added 45ms p99 overhead."
+        },
+        {
+          "id": "synthesis_solstice_card",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 36,
+          "reply": "Release owner: Hannah Cho; primary database: SQLite; catering constraint: strictly nut-free."
+        }
+      ]
+    },
+    {
+      "label": "hevc10_q75",
+      "codec": "hevc10",
+      "quality": 75,
+      "compressed_bytes": 857084684,
+      "restore_status": 200,
+      "restore_ms": 212.2,
+      "restore_reply": {
+        "id_slot": 0,
+        "filename": "verify_hevc10_q75.bin",
+        "n_restored": 30020,
+        "n_read": 1420167404,
+        "timings": {
+          "restore_ms": 211.675
+        }
+      },
+      "min_cache_n": 29951,
+      "passed": 11,
+      "total": 11,
+      "exact_reply_matches": 9,
+      "continuation_ppl": 1.0982,
+      "delta_ppl": 0.0041,
+      "continuation_reply": "Project Solstice initially designated Postgres as its primary database but was later confirmed to switch to SQLite. The Q3 hardware budget was revised upward from $42,000 to $58,500. The offsite shuttle pickup time was updated from 07:45 AM to 08:15 AM, still departing from Union Station. Separately, Dr. Henrik Lindholm's acoustic lab memo recorded that shroud prototype B7 experienced peak resonance at 318 Hz during wind-tunnel trials, using damping foam from lot LF-4092.",
+      "failed_ids": [],
+      "questions": [
+        {
+          "id": "buried_lab_lot",
+          "ok": true,
+          "cache_n": 29991,
+          "prompt_n": 4,
+          "reply": "Peak resonance occurred at 318 Hz, and the damping foam patch used lot number LF-4092."
+        },
+        {
+          "id": "buried_archive_drawer",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 34,
+          "reply": "The 1964 Zurich poster exhibition catalog is filed in drawer C-14 under curator Martin Vogel."
+        },
+        {
+          "id": "buried_moss_log",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 45,
+          "reply": "The moss sample survived dry storage at **-18\u00b0C** for **140 days**."
+        },
+        {
+          "id": "revised_solstice_db",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "SQLite"
+        },
+        {
+          "id": "revised_hw_budget",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 26,
+          "reply": "**$58,500**"
+        },
+        {
+          "id": "revised_shuttle_time",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "08:15 AM"
+        },
+        {
+          "id": "revised_retention",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 25,
+          "reply": "**30 days**"
+        },
+        {
+          "id": "tentative_guard_city",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Denver"
+        },
+        {
+          "id": "ruled_out_redis",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Redis Cluster was ruled out for session caching because failover split-brain broke idempotency tests."
+        },
+        {
+          "id": "ruled_out_graphql",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 28,
+          "reply": "GraphQL Federation was ruled out because schema stitching added 45ms p99 overhead."
+        },
+        {
+          "id": "synthesis_solstice_card",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 36,
+          "reply": "Release owner: Hannah Cho; primary database: SQLite; catering constraint: strictly nut-free."
+        }
+      ]
+    },
+    {
+      "label": "hevc10_q85",
+      "codec": "hevc10",
+      "quality": 85,
+      "compressed_bytes": 911948354,
+      "restore_status": 200,
+      "restore_ms": 192.4,
+      "restore_reply": {
+        "id_slot": 0,
+        "filename": "verify_hevc10_q85.bin",
+        "n_restored": 30020,
+        "n_read": 1420167404,
+        "timings": {
+          "restore_ms": 191.872
+        }
+      },
+      "min_cache_n": 29951,
+      "passed": 11,
+      "total": 11,
+      "exact_reply_matches": 8,
+      "continuation_ppl": 1.0989,
+      "delta_ppl": 0.0048,
+      "continuation_reply": "Project Solstice initially designated Postgres as its primary database but was later confirmed to switch to SQLite. The Q3 hardware budget was revised upward from $42,000 to $58,500. The offsite shuttle pickup time was updated from 07:45 AM to 08:15 AM, still departing from Union Station. Dr. Henrik Lindholm's acoustic lab memo recorded peak resonance at 318 Hz during the wind-tunnel trial on shroud prototype B7, using damping foam lot LF-4092.",
+      "failed_ids": [],
+      "questions": [
+        {
+          "id": "buried_lab_lot",
+          "ok": true,
+          "cache_n": 29991,
+          "prompt_n": 4,
+          "reply": "Peak resonance occurred at 318 Hz, and the damping foam patch used lot number LF-4092."
+        },
+        {
+          "id": "buried_archive_drawer",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 34,
+          "reply": "Drawer C-14, under curator Martin Vogel."
+        },
+        {
+          "id": "buried_moss_log",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 45,
+          "reply": "The moss sample survived dry storage at **-18\u00b0C** for **140 days**."
+        },
+        {
+          "id": "revised_solstice_db",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "SQLite"
+        },
+        {
+          "id": "revised_hw_budget",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 26,
+          "reply": "**$58,500**"
+        },
+        {
+          "id": "revised_shuttle_time",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "08:15 AM"
+        },
+        {
+          "id": "revised_retention",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 25,
+          "reply": "**30 days**"
+        },
+        {
+          "id": "tentative_guard_city",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Denver"
+        },
+        {
+          "id": "ruled_out_redis",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Redis Cluster was ruled out for session caching because failover split-brain broke idempotency tests."
+        },
+        {
+          "id": "ruled_out_graphql",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 28,
+          "reply": "GraphQL Federation was ruled out because schema stitching added 45ms p99 overhead."
+        },
+        {
+          "id": "synthesis_solstice_card",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 36,
+          "reply": "Release owner: Hannah Cho; primary database: SQLite; catering constraint: strictly nut-free."
+        }
+      ]
+    },
+    {
+      "label": "hevc10_q92",
+      "codec": "hevc10",
+      "quality": 92,
+      "compressed_bytes": 987830931,
+      "restore_status": 200,
+      "restore_ms": 247.5,
+      "restore_reply": {
+        "id_slot": 0,
+        "filename": "verify_hevc10_q92.bin",
+        "n_restored": 30020,
+        "n_read": 1420167404,
+        "timings": {
+          "restore_ms": 246.889
+        }
+      },
+      "min_cache_n": 29951,
+      "passed": 11,
+      "total": 11,
+      "exact_reply_matches": 9,
+      "continuation_ppl": 1.0952,
+      "delta_ppl": 0.0011,
+      "continuation_reply": "Project Solstice initially designated Postgres as its primary database but was later confirmed to switch to SQLite. The Q3 hardware budget was revised upward from $42,000 to $58,500. The offsite shuttle pickup time was updated from 07:45 AM to 08:15 AM, still departing from Union Station. Dr. Henrik Lindholm's acoustic lab memo reported that shroud prototype B7 experienced peak resonance at 318 Hz during wind-tunnel trials, using damping foam from lot LF-4092.",
+      "failed_ids": [],
+      "questions": [
+        {
+          "id": "buried_lab_lot",
+          "ok": true,
+          "cache_n": 29991,
+          "prompt_n": 4,
+          "reply": "Peak resonance occurred at 318 Hz, and the damping foam patch used lot number LF-4092."
+        },
+        {
+          "id": "buried_archive_drawer",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 34,
+          "reply": "Drawer C-14, curator Martin Vogel."
+        },
+        {
+          "id": "buried_moss_log",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 45,
+          "reply": "The moss sample survived dry storage at **-18\u00b0C** for **140 days**."
+        },
+        {
+          "id": "revised_solstice_db",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "SQLite"
+        },
+        {
+          "id": "revised_hw_budget",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 26,
+          "reply": "**$58,500**"
+        },
+        {
+          "id": "revised_shuttle_time",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 29,
+          "reply": "08:15 AM"
+        },
+        {
+          "id": "revised_retention",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 25,
+          "reply": "**30 days**"
+        },
+        {
+          "id": "tentative_guard_city",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Denver"
+        },
+        {
+          "id": "ruled_out_redis",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 27,
+          "reply": "Redis Cluster was ruled out because failover split-brain broke idempotency tests."
+        },
+        {
+          "id": "ruled_out_graphql",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 28,
+          "reply": "GraphQL Federation was ruled out because schema stitching added 45ms p99 overhead."
+        },
+        {
+          "id": "synthesis_solstice_card",
+          "ok": true,
+          "cache_n": 29951,
+          "prompt_n": 36,
+          "reply": "Release owner: Hannah Cho; primary database: SQLite; catering constraint: strictly nut-free."
+        }
+      ]
+    }
+  ]
+}

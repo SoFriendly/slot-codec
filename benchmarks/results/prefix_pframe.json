@@ -1,0 +1,22 @@
+{
+  "quality": 65,
+  "single_conv_raw_kv_mib": 586.33,
+  "single_conv_hevc10_mib": 133.56,
+  "single_conv_encode_ms": 3036.6,
+  "exact_shared_28k_prefix": {
+    "two_convs_raw_kv_mib": 1172.66,
+    "two_convs_hevc10_mib": 147.32,
+    "marginal_conv_b_mib": 13.76,
+    "marginal_ratio_vs_raw": 42.6,
+    "marginal_pct_of_conv_a": 10.3,
+    "encode_ms": 5842.1
+  },
+  "shifted_16tok_prefix_motion_comp": {
+    "two_convs_raw_kv_mib": 1172.66,
+    "two_convs_hevc10_mib": 140.48,
+    "marginal_conv_b_mib": 6.92,
+    "marginal_ratio_vs_raw": 84.7,
+    "marginal_pct_of_conv_a": 5.2,
+    "encode_ms": 5831.8
+  }
+}

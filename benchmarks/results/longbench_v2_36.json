@@ -1,0 +1,1652 @@
+{
+  "benchmark": "zai-org/LongBench-v2",
+  "model": "Qwen4-35B-A3B-UD-Q4_K_XL (llama-server MTP-2, Apple M4 Pro)",
+  "config": {
+    "n_questions": 36,
+    "baseline_budget_tokens": 24000,
+    "coldpage_budget_tokens": 12000,
+    "slot_codec": "hevc10 q=65 (Apple Media Engine, 0% GPU)"
+  },
+  "summary": {
+    "accuracy": {
+      "baseline_trunc": "14/36 (38.9%)",
+      "coldpage_raw": "19/36 (52.8%)",
+      "coldpage_hevc10": "19/36 (52.8%)",
+      "hevc10_vs_raw_exact_choice_parity": "28/36 (77.8%)"
+    },
+    "by_length": {
+      "long": {
+        "n": 10,
+        "baseline_trunc": "3/10 (30.0%)",
+        "coldpage_raw": "8/10 (80.0%)",
+        "coldpage_hevc10": "6/10 (60.0%)"
+      },
+      "medium": {
+        "n": 14,
+        "baseline_trunc": "5/14 (35.7%)",
+        "coldpage_raw": "8/14 (57.1%)",
+        "coldpage_hevc10": "9/14 (64.3%)"
+      },
+      "short": {
+        "n": 12,
+        "baseline_trunc": "6/12 (50.0%)",
+        "coldpage_raw": "3/12 (25.0%)",
+        "coldpage_hevc10": "4/12 (33.3%)"
+      }
+    },
+    "by_difficulty": {
+      "easy": {
+        "n": 18,
+        "baseline_trunc": "7/18 (38.9%)",
+        "coldpage_raw": "11/18 (61.1%)",
+        "coldpage_hevc10": "12/18 (66.7%)"
+      },
+      "hard": {
+        "n": 18,
+        "baseline_trunc": "7/18 (38.9%)",
+        "coldpage_raw": "8/18 (44.4%)",
+        "coldpage_hevc10": "7/18 (38.9%)"
+      }
+    },
+    "by_domain": {
+      "Code Repository Understanding": {
+        "n": 6,
+        "baseline_trunc": "3/6 (50.0%)",
+        "coldpage_raw": "4/6 (66.7%)",
+        "coldpage_hevc10": "5/6 (83.3%)"
+      },
+      "Long In-context Learning": {
+        "n": 6,
+        "baseline_trunc": "3/6 (50.0%)",
+        "coldpage_raw": "3/6 (50.0%)",
+        "coldpage_hevc10": "3/6 (50.0%)"
+      },
+      "Long Structured Data Understanding": {
+        "n": 6,
+        "baseline_trunc": "1/6 (16.7%)",
+        "coldpage_raw": "3/6 (50.0%)",
+        "coldpage_hevc10": "3/6 (50.0%)"
+      },
+      "Long-dialogue History Understanding": {
+        "n": 6,
+        "baseline_trunc": "1/6 (16.7%)",
+        "coldpage_raw": "2/6 (33.3%)",
+        "coldpage_hevc10": "1/6 (16.7%)"
+      },
+      "Multi-Document QA": {
+        "n": 6,
+        "baseline_trunc": "3/6 (50.0%)",
+        "coldpage_raw": "4/6 (66.7%)",
+        "coldpage_hevc10": "4/6 (66.7%)"
+      },
+      "Single-Document QA": {
+        "n": 6,
+        "baseline_trunc": "3/6 (50.0%)",
+        "coldpage_raw": "3/6 (50.0%)",
+        "coldpage_hevc10": "3/6 (50.0%)"
+      }
+    },
+    "efficiency": {
+      "mean_baseline_prompt_tokens": 22222.0,
+      "mean_coldpage_prompt_tokens": 11437.0,
+      "prompt_token_reduction": "1.94x",
+      "total_raw_kv_gib": 7.85,
+      "total_hevc10_kv_gib": 1.92,
+      "aggregate_kv_compression_ratio": "4.09x",
+      "mean_baseline_cold_s": 53.15,
+      "mean_coldpage_cold_s": 29.92,
+      "mean_hevc10_wake_and_answer_s": 6.38,
+      "warm_wake_speedup_vs_baseline": "8.33x"
+    }
+  },
+  "records": [
+    {
+      "idx": 1,
+      "id": "66ec56dd821e116aacb1cd0e",
+      "domain": "Code Repository Understanding",
+      "sub_domain": "Code repo QA",
+      "length": "long",
+      "difficulty": "easy",
+      "doc_chars": 4247788,
+      "gold": "C",
+      "baseline_trunc": {
+        "pred": "C",
+        "ok": true,
+        "prompt_n": 20921,
+        "wall_s": 52.03
+      },
+      "coldpage_raw": {
+        "pred": "C",
+        "ok": true,
+        "prefill_prompt_n": 10470,
+        "q_cache_n": 10471,
+        "total_s": 28.64,
+        "save_ms": 280.1,
+        "total_pages": 2858,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 1228342
+      },
+      "coldpage_hevc10": {
+        "pred": "C",
+        "ok": true,
+        "matches_cp_raw": true,
+        "q_cache_n": 10471,
+        "raw_slot_mib": 554.86,
+        "ctxvid_mib": 349.75,
+        "raw_kv_mib": 204.51,
+        "hevc_kv_mib": 50.51,
+        "kv_ratio": 4.05,
+        "encode_ms": 2381.7,
+        "decode_ms": 2183.8,
+        "restore_ms": 113.1,
+        "wake_and_answer_s": 6.81
+      }
+    },
+    {
+      "idx": 2,
+      "id": "66f51ab2821e116aacb325fb",
+      "domain": "Code Repository Understanding",
+      "sub_domain": "Code repo QA",
+      "length": "long",
+      "difficulty": "hard",
+      "doc_chars": 1179099,
+      "gold": "C",
+      "baseline_trunc": {
+        "pred": "A",
+        "ok": false,
+        "prompt_n": 23980,
+        "wall_s": 58.5
+      },
+      "coldpage_raw": {
+        "pred": "C",
+        "ok": true,
+        "prefill_prompt_n": 12715,
+        "q_cache_n": 12716,
+        "total_s": 33.95,
+        "save_ms": 124.9,
+        "total_pages": 705,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 336886
+      },
+      "coldpage_hevc10": {
+        "pred": "C",
+        "ok": true,
+        "matches_cp_raw": true,
+        "q_cache_n": 12716,
+        "raw_slot_mib": 615.36,
+        "ctxvid_mib": 372.09,
+        "raw_kv_mib": 248.36,
+        "hevc_kv_mib": 61.69,
+        "kv_ratio": 4.03,
+        "encode_ms": 2292.2,
+        "decode_ms": 2261.7,
+        "restore_ms": 95.2,
+        "wake_and_answer_s": 4.87
+      }
+    },
+    {
+      "idx": 3,
+      "id": "66fa542bbb02136c067c686d",
+      "domain": "Code Repository Understanding",
+      "sub_domain": "Code repo QA",
+      "length": "medium",
+      "difficulty": "easy",
+      "doc_chars": 1241215,
+      "gold": "A",
+      "baseline_trunc": {
+        "pred": "B",
+        "ok": false,
+        "prompt_n": 19667,
+        "wall_s": 47.51
+      },
+      "coldpage_raw": {
+        "pred": "A",
+        "ok": true,
+        "prefill_prompt_n": 10514,
+        "q_cache_n": 10515,
+        "total_s": 28.49,
+        "save_ms": 183.4,
+        "total_pages": 744,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 354633
+      },
+      "coldpage_hevc10": {
+        "pred": "A",
+        "ok": true,
+        "matches_cp_raw": true,
+        "q_cache_n": 10515,
+        "raw_slot_mib": 556.04,
+        "ctxvid_mib": 350.6,
+        "raw_kv_mib": 205.37,
+        "hevc_kv_mib": 51.14,
+        "kv_ratio": 4.02,
+        "encode_ms": 2140.5,
+        "decode_ms": 2127.2,
+        "restore_ms": 82.0,
+        "wake_and_answer_s": 6.55
+      }
+    },
+    {
+      "idx": 4,
+      "id": "66f3c219821e116aacb2eb4e",
+      "domain": "Code Repository Understanding",
+      "sub_domain": "Code repo QA",
+      "length": "medium",
+      "difficulty": "hard",
+      "doc_chars": 485212,
+      "gold": "C",
+      "baseline_trunc": {
+        "pred": "C",
+        "ok": true,
+        "prompt_n": 20734,
+        "wall_s": 51.33
+      },
+      "coldpage_raw": {
+        "pred": "C",
+        "ok": true,
+        "prefill_prompt_n": 10968,
+        "q_cache_n": 10969,
+        "total_s": 28.73,
+        "save_ms": 104.4,
+        "total_pages": 292,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 140901
+      },
+      "coldpage_hevc10": {
+        "pred": "C",
+        "ok": true,
+        "matches_cp_raw": true,
+        "q_cache_n": 10969,
+        "raw_slot_mib": 568.28,
+        "ctxvid_mib": 354.9,
+        "raw_kv_mib": 214.24,
+        "hevc_kv_mib": 53.11,
+        "kv_ratio": 4.03,
+        "encode_ms": 2105.8,
+        "decode_ms": 2278.8,
+        "restore_ms": 111.1,
+        "wake_and_answer_s": 5.94
+      }
+    },
+    {
+      "idx": 5,
+      "id": "6708a096bb02136c067d1789",
+      "domain": "Code Repository Understanding",
+      "sub_domain": "Code repo QA",
+      "length": "short",
+      "difficulty": "easy",
+      "doc_chars": 108019,
+      "gold": "D",
+      "baseline_trunc": {
+        "pred": "B",
+        "ok": false,
+        "prompt_n": 18376,
+        "wall_s": 45.41
+      },
+      "coldpage_raw": {
+        "pred": null,
+        "ok": false,
+        "prefill_prompt_n": 10254,
+        "q_cache_n": 10257,
+        "total_s": 28.16,
+        "save_ms": 137.3,
+        "total_pages": 65,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 31099
+      },
+      "coldpage_hevc10": {
+        "pred": null,
+        "ok": false,
+        "matches_cp_raw": true,
+        "q_cache_n": 10257,
+        "raw_slot_mib": 549.09,
+        "ctxvid_mib": 348.17,
+        "raw_kv_mib": 200.33,
+        "hevc_kv_mib": 50.0,
+        "kv_ratio": 4.01,
+        "encode_ms": 2083.3,
+        "decode_ms": 2171.1,
+        "restore_ms": 71.0,
+        "wake_and_answer_s": 7.44
+      }
+    },
+    {
+      "idx": 6,
+      "id": "66fcf36fbb02136c067c919e",
+      "domain": "Code Repository Understanding",
+      "sub_domain": "Code repo QA",
+      "length": "short",
+      "difficulty": "hard",
+      "doc_chars": 295339,
+      "gold": "D",
+      "baseline_trunc": {
+        "pred": "D",
+        "ok": true,
+        "prompt_n": 18819,
+        "wall_s": 45.78
+      },
+      "coldpage_raw": {
+        "pred": null,
+        "ok": false,
+        "prefill_prompt_n": 10905,
+        "q_cache_n": 10906,
+        "total_s": 30.11,
+        "save_ms": 98.4,
+        "total_pages": 179,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 84852
+      },
+      "coldpage_hevc10": {
+        "pred": "D",
+        "ok": true,
+        "matches_cp_raw": false,
+        "q_cache_n": 10906,
+        "raw_slot_mib": 566.58,
+        "ctxvid_mib": 354.27,
+        "raw_kv_mib": 213.01,
+        "hevc_kv_mib": 52.84,
+        "kv_ratio": 4.03,
+        "encode_ms": 2106.1,
+        "decode_ms": 2126.7,
+        "restore_ms": 99.3,
+        "wake_and_answer_s": 6.7
+      }
+    },
+    {
+      "idx": 7,
+      "id": "66f2b546821e116aacb2b152",
+      "domain": "Long In-context Learning",
+      "sub_domain": "New language translation",
+      "length": "long",
+      "difficulty": "easy",
+      "doc_chars": 907968,
+      "gold": "C",
+      "baseline_trunc": {
+        "pred": "C",
+        "ok": true,
+        "prompt_n": 22082,
+        "wall_s": 52.36
+      },
+      "coldpage_raw": {
+        "pred": "C",
+        "ok": true,
+        "prefill_prompt_n": 13772,
+        "q_cache_n": 13775,
+        "total_s": 33.59,
+        "save_ms": 157.2,
+        "total_pages": 545,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 269863
+      },
+      "coldpage_hevc10": {
+        "pred": "C",
+        "ok": true,
+        "matches_cp_raw": true,
+        "q_cache_n": 13775,
+        "raw_slot_mib": 643.9,
+        "ctxvid_mib": 381.29,
+        "raw_kv_mib": 269.04,
+        "hevc_kv_mib": 65.63,
+        "kv_ratio": 4.1,
+        "encode_ms": 2393.1,
+        "decode_ms": 2671.0,
+        "restore_ms": 154.7,
+        "wake_and_answer_s": 5.66
+      }
+    },
+    {
+      "idx": 8,
+      "id": "66fcffd9bb02136c067c94c5",
+      "domain": "Long In-context Learning",
+      "sub_domain": "New language translation",
+      "length": "long",
+      "difficulty": "hard",
+      "doc_chars": 1000567,
+      "gold": "D",
+      "baseline_trunc": {
+        "pred": "B",
+        "ok": false,
+        "prompt_n": 21588,
+        "wall_s": 52.77
+      },
+      "coldpage_raw": {
+        "pred": "D",
+        "ok": true,
+        "prefill_prompt_n": 12043,
+        "q_cache_n": 12046,
+        "total_s": 31.69,
+        "save_ms": 162.4,
+        "total_pages": 653,
+        "paged_in": 19,
+        "full_fit": false,
+        "orig_est_tokens": 286628
+      },
+      "coldpage_hevc10": {
+        "pred": "A",
+        "ok": false,
+        "matches_cp_raw": false,
+        "q_cache_n": 12046,
+        "raw_slot_mib": 597.31,
+        "ctxvid_mib": 362.89,
+        "raw_kv_mib": 235.27,
+        "hevc_kv_mib": 57.49,
+        "kv_ratio": 4.09,
+        "encode_ms": 2403.8,
+        "decode_ms": 2318.8,
+        "restore_ms": 100.2,
+        "wake_and_answer_s": 7.35
+      }
+    },
+    {
+      "idx": 9,
+      "id": "67286698bb02136c067d9223",
+      "domain": "Long In-context Learning",
+      "sub_domain": "Many-shot learning",
+      "length": "medium",
+      "difficulty": "easy",
+      "doc_chars": 627099,
+      "gold": "C",
+      "baseline_trunc": {
+        "pred": "C",
+        "ok": true,
+        "prompt_n": 18548,
+        "wall_s": 42.52
+      },
+      "coldpage_raw": {
+        "pred": "D",
+        "ok": false,
+        "prefill_prompt_n": 11442,
+        "q_cache_n": 11443,
+        "total_s": 28.05,
+        "save_ms": 172.1,
+        "total_pages": 417,
+        "paged_in": 18,
+        "full_fit": false,
+        "orig_est_tokens": 179172
+      },
+      "coldpage_hevc10": {
+        "pred": "D",
+        "ok": false,
+        "matches_cp_raw": true,
+        "q_cache_n": 11443,
+        "raw_slot_mib": 581.06,
+        "ctxvid_mib": 358.35,
+        "raw_kv_mib": 223.5,
+        "hevc_kv_mib": 54.3,
+        "kv_ratio": 4.12,
+        "encode_ms": 2361.9,
+        "decode_ms": 2277.9,
+        "restore_ms": 83.8,
+        "wake_and_answer_s": 4.47
+      }
+    },
+    {
+      "idx": 10,
+      "id": "6725da56bb02136c067d841b",
+      "domain": "Long In-context Learning",
+      "sub_domain": "Many-shot learning",
+      "length": "medium",
+      "difficulty": "hard",
+      "doc_chars": 496131,
+      "gold": "D",
+      "baseline_trunc": {
+        "pred": "A",
+        "ok": false,
+        "prompt_n": 20393,
+        "wall_s": 49.45
+      },
+      "coldpage_raw": {
+        "pred": "D",
+        "ok": true,
+        "prefill_prompt_n": 12044,
+        "q_cache_n": 12045,
+        "total_s": 28.77,
+        "save_ms": 115.2,
+        "total_pages": 317,
+        "paged_in": 18,
+        "full_fit": false,
+        "orig_est_tokens": 141752
+      },
+      "coldpage_hevc10": {
+        "pred": "D",
+        "ok": true,
+        "matches_cp_raw": true,
+        "q_cache_n": 12045,
+        "raw_slot_mib": 597.28,
+        "ctxvid_mib": 361.84,
+        "raw_kv_mib": 235.25,
+        "hevc_kv_mib": 54.81,
+        "kv_ratio": 4.29,
+        "encode_ms": 2192.8,
+        "decode_ms": 2217.5,
+        "restore_ms": 88.8,
+        "wake_and_answer_s": 3.9
+      }
+    },
+    {
+      "idx": 11,
+      "id": "66ec3a46821e116aacb1c49f",
+      "domain": "Long In-context Learning",
+      "sub_domain": "User guide QA",
+      "length": "short",
+      "difficulty": "easy",
+      "doc_chars": 98307,
+      "gold": "A",
+      "baseline_trunc": {
+        "pred": "D",
+        "ok": false,
+        "prompt_n": 19688,
+        "wall_s": 48.59
+      },
+      "coldpage_raw": {
+        "pred": "B",
+        "ok": false,
+        "prefill_prompt_n": 10324,
+        "q_cache_n": 10327,
+        "total_s": 28.11,
+        "save_ms": 180.0,
+        "total_pages": 59,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 28291
+      },
+      "coldpage_hevc10": {
+        "pred": "A",
+        "ok": true,
+        "matches_cp_raw": false,
+        "q_cache_n": 10327,
+        "raw_slot_mib": 550.98,
+        "ctxvid_mib": 346.77,
+        "raw_kv_mib": 201.7,
+        "hevc_kv_mib": 50.0,
+        "kv_ratio": 4.03,
+        "encode_ms": 2144.4,
+        "decode_ms": 2030.0,
+        "restore_ms": 81.6,
+        "wake_and_answer_s": 6.83
+      }
+    },
+    {
+      "idx": 12,
+      "id": "66f67c1bbb02136c067c21b9",
+      "domain": "Long In-context Learning",
+      "sub_domain": "User guide QA",
+      "length": "short",
+      "difficulty": "hard",
+      "doc_chars": 126383,
+      "gold": "D",
+      "baseline_trunc": {
+        "pred": "D",
+        "ok": true,
+        "prompt_n": 27144,
+        "wall_s": 65.34
+      },
+      "coldpage_raw": {
+        "pred": "C",
+        "ok": false,
+        "prefill_prompt_n": 12012,
+        "q_cache_n": 12015,
+        "total_s": 32.57,
+        "save_ms": 443.8,
+        "total_pages": 76,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 36571
+      },
+      "coldpage_hevc10": {
+        "pred": "C",
+        "ok": false,
+        "matches_cp_raw": true,
+        "q_cache_n": 12015,
+        "raw_slot_mib": 596.47,
+        "ctxvid_mib": 362.86,
+        "raw_kv_mib": 234.67,
+        "hevc_kv_mib": 57.7,
+        "kv_ratio": 4.07,
+        "encode_ms": 2333.2,
+        "decode_ms": 2422.6,
+        "restore_ms": 114.4,
+        "wake_and_answer_s": 7.89
+      }
+    },
+    {
+      "idx": 13,
+      "id": "67237d8ebb02136c067d6c06",
+      "domain": "Long Structured Data Understanding",
+      "sub_domain": "Knowledge graph reasoning",
+      "length": "long",
+      "difficulty": "easy",
+      "doc_chars": 1528126,
+      "gold": "C",
+      "baseline_trunc": {
+        "pred": "D",
+        "ok": false,
+        "prompt_n": 28406,
+        "wall_s": 66.11
+      },
+      "coldpage_raw": {
+        "pred": "C",
+        "ok": true,
+        "prefill_prompt_n": 14656,
+        "q_cache_n": 14657,
+        "total_s": 36.06,
+        "save_ms": 227.6,
+        "total_pages": 899,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 437061
+      },
+      "coldpage_hevc10": {
+        "pred": "C",
+        "ok": true,
+        "matches_cp_raw": true,
+        "q_cache_n": 14657,
+        "raw_slot_mib": 667.68,
+        "ctxvid_mib": 389.65,
+        "raw_kv_mib": 286.27,
+        "hevc_kv_mib": 69.63,
+        "kv_ratio": 4.11,
+        "encode_ms": 2486.5,
+        "decode_ms": 2543.3,
+        "restore_ms": 103.3,
+        "wake_and_answer_s": 5.23
+      }
+    },
+    {
+      "idx": 14,
+      "id": "66f2a46d821e116aacb2a41a",
+      "domain": "Long Structured Data Understanding",
+      "sub_domain": "Table QA",
+      "length": "long",
+      "difficulty": "hard",
+      "doc_chars": 1335096,
+      "gold": "B",
+      "baseline_trunc": {
+        "pred": null,
+        "ok": false,
+        "prompt_n": 24571,
+        "wall_s": 59.59
+      },
+      "coldpage_raw": {
+        "pred": null,
+        "ok": false,
+        "prefill_prompt_n": 13784,
+        "q_cache_n": 13787,
+        "total_s": 35.89,
+        "save_ms": 139.9,
+        "total_pages": 898,
+        "paged_in": 19,
+        "full_fit": false,
+        "orig_est_tokens": 381484
+      },
+      "coldpage_hevc10": {
+        "pred": null,
+        "ok": false,
+        "matches_cp_raw": true,
+        "q_cache_n": 13787,
+        "raw_slot_mib": 644.23,
+        "ctxvid_mib": 379.6,
+        "raw_kv_mib": 269.28,
+        "hevc_kv_mib": 65.6,
+        "kv_ratio": 4.1,
+        "encode_ms": 2493.1,
+        "decode_ms": 2444.4,
+        "restore_ms": 112.9,
+        "wake_and_answer_s": 7.3
+      }
+    },
+    {
+      "idx": 15,
+      "id": "6724c1d4bb02136c067d77ec",
+      "domain": "Long Structured Data Understanding",
+      "sub_domain": "Knowledge graph reasoning",
+      "length": "medium",
+      "difficulty": "easy",
+      "doc_chars": 456984,
+      "gold": "A",
+      "baseline_trunc": {
+        "pred": null,
+        "ok": false,
+        "prompt_n": 27796,
+        "wall_s": 66.52
+      },
+      "coldpage_raw": {
+        "pred": "A",
+        "ok": true,
+        "prefill_prompt_n": 14958,
+        "q_cache_n": 14959,
+        "total_s": 37.75,
+        "save_ms": 136.0,
+        "total_pages": 269,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 130683
+      },
+      "coldpage_hevc10": {
+        "pred": "A",
+        "ok": true,
+        "matches_cp_raw": true,
+        "q_cache_n": 14959,
+        "raw_slot_mib": 675.81,
+        "ctxvid_mib": 392.44,
+        "raw_kv_mib": 292.17,
+        "hevc_kv_mib": 70.88,
+        "kv_ratio": 4.12,
+        "encode_ms": 2429.7,
+        "decode_ms": 2578.7,
+        "restore_ms": 128.0,
+        "wake_and_answer_s": 6.66
+      }
+    },
+    {
+      "idx": 16,
+      "id": "66f659a8bb02136c067c1d68",
+      "domain": "Long Structured Data Understanding",
+      "sub_domain": "Table QA",
+      "length": "medium",
+      "difficulty": "hard",
+      "doc_chars": 513588,
+      "gold": "A",
+      "baseline_trunc": {
+        "pred": "B",
+        "ok": false,
+        "prompt_n": 20794,
+        "wall_s": 48.78
+      },
+      "coldpage_raw": {
+        "pred": "A",
+        "ok": true,
+        "prefill_prompt_n": 12490,
+        "q_cache_n": 12491,
+        "total_s": 32.58,
+        "save_ms": 117.8,
+        "total_pages": 347,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 146774
+      },
+      "coldpage_hevc10": {
+        "pred": "A",
+        "ok": true,
+        "matches_cp_raw": true,
+        "q_cache_n": 12491,
+        "raw_slot_mib": 609.3,
+        "ctxvid_mib": 368.54,
+        "raw_kv_mib": 243.96,
+        "hevc_kv_mib": 59.27,
+        "kv_ratio": 4.12,
+        "encode_ms": 2378.4,
+        "decode_ms": 2797.2,
+        "restore_ms": 110.8,
+        "wake_and_answer_s": 6.32
+      }
+    },
+    {
+      "idx": 17,
+      "id": "66f2a59d821e116aacb2a553",
+      "domain": "Long Structured Data Understanding",
+      "sub_domain": "Table QA",
+      "length": "short",
+      "difficulty": "easy",
+      "doc_chars": 840733,
+      "gold": "A",
+      "baseline_trunc": {
+        "pred": "C",
+        "ok": false,
+        "prompt_n": 23274,
+        "wall_s": 54.68
+      },
+      "coldpage_raw": {
+        "pred": "B",
+        "ok": false,
+        "prefill_prompt_n": 13258,
+        "q_cache_n": 13259,
+        "total_s": 34.42,
+        "save_ms": 117.2,
+        "total_pages": 502,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 240210
+      },
+      "coldpage_hevc10": {
+        "pred": "B",
+        "ok": false,
+        "matches_cp_raw": true,
+        "q_cache_n": 13259,
+        "raw_slot_mib": 630.0,
+        "ctxvid_mib": 374.62,
+        "raw_kv_mib": 258.96,
+        "hevc_kv_mib": 61.54,
+        "kv_ratio": 4.21,
+        "encode_ms": 2301.6,
+        "decode_ms": 2361.9,
+        "restore_ms": 85.3,
+        "wake_and_answer_s": 7.46
+      }
+    },
+    {
+      "idx": 18,
+      "id": "67062a63bb02136c067cf5ac",
+      "domain": "Long Structured Data Understanding",
+      "sub_domain": "Table QA",
+      "length": "short",
+      "difficulty": "hard",
+      "doc_chars": 195192,
+      "gold": "C",
+      "baseline_trunc": {
+        "pred": "C",
+        "ok": true,
+        "prompt_n": 23320,
+        "wall_s": 56.56
+      },
+      "coldpage_raw": {
+        "pred": "B",
+        "ok": false,
+        "prefill_prompt_n": 12567,
+        "q_cache_n": 12568,
+        "total_s": 33.15,
+        "save_ms": 119.5,
+        "total_pages": 125,
+        "paged_in": 18,
+        "full_fit": false,
+        "orig_est_tokens": 55774
+      },
+      "coldpage_hevc10": {
+        "pred": "B",
+        "ok": false,
+        "matches_cp_raw": true,
+        "q_cache_n": 12568,
+        "raw_slot_mib": 611.37,
+        "ctxvid_mib": 369.2,
+        "raw_kv_mib": 245.47,
+        "hevc_kv_mib": 59.57,
+        "kv_ratio": 4.12,
+        "encode_ms": 2234.5,
+        "decode_ms": 2230.6,
+        "restore_ms": 83.6,
+        "wake_and_answer_s": 7.24
+      }
+    },
+    {
+      "idx": 19,
+      "id": "6719c1febb02136c067d44db",
+      "domain": "Long-dialogue History Understanding",
+      "sub_domain": "Dialogue history QA",
+      "length": "medium",
+      "difficulty": "easy",
+      "doc_chars": 532956,
+      "gold": "D",
+      "baseline_trunc": {
+        "pred": null,
+        "ok": false,
+        "prompt_n": 23413,
+        "wall_s": 57.14
+      },
+      "coldpage_raw": {
+        "pred": "C",
+        "ok": false,
+        "prefill_prompt_n": 10330,
+        "q_cache_n": 10331,
+        "total_s": 25.4,
+        "save_ms": 176.7,
+        "total_pages": 352,
+        "paged_in": 18,
+        "full_fit": false,
+        "orig_est_tokens": 152274
+      },
+      "coldpage_hevc10": {
+        "pred": "C",
+        "ok": false,
+        "matches_cp_raw": true,
+        "q_cache_n": 10331,
+        "raw_slot_mib": 551.09,
+        "ctxvid_mib": 348.02,
+        "raw_kv_mib": 201.78,
+        "hevc_kv_mib": 49.42,
+        "kv_ratio": 4.08,
+        "encode_ms": 2250.4,
+        "decode_ms": 2151.8,
+        "restore_ms": 102.7,
+        "wake_and_answer_s": 5.55
+      }
+    },
+    {
+      "idx": 20,
+      "id": "67189156bb02136c067d3b8d",
+      "domain": "Long-dialogue History Understanding",
+      "sub_domain": "Dialogue history QA",
+      "length": "medium",
+      "difficulty": "hard",
+      "doc_chars": 548058,
+      "gold": "B",
+      "baseline_trunc": {
+        "pred": "D",
+        "ok": false,
+        "prompt_n": 22558,
+        "wall_s": 53.69
+      },
+      "coldpage_raw": {
+        "pred": "C",
+        "ok": false,
+        "prefill_prompt_n": 10243,
+        "q_cache_n": 10244,
+        "total_s": 27.19,
+        "save_ms": 98.3,
+        "total_pages": 368,
+        "paged_in": 18,
+        "full_fit": false,
+        "orig_est_tokens": 156589
+      },
+      "coldpage_hevc10": {
+        "pred": "C",
+        "ok": false,
+        "matches_cp_raw": true,
+        "q_cache_n": 10244,
+        "raw_slot_mib": 548.74,
+        "ctxvid_mib": 347.1,
+        "raw_kv_mib": 200.08,
+        "hevc_kv_mib": 48.96,
+        "kv_ratio": 4.09,
+        "encode_ms": 2165.5,
+        "decode_ms": 2176.7,
+        "restore_ms": 74.1,
+        "wake_and_answer_s": 6.77
+      }
+    },
+    {
+      "idx": 21,
+      "id": "671b17d5bb02136c067d4f7d",
+      "domain": "Long-dialogue History Understanding",
+      "sub_domain": "Agent history QA",
+      "length": "short",
+      "difficulty": "easy",
+      "doc_chars": 110986,
+      "gold": "D",
+      "baseline_trunc": {
+        "pred": "C",
+        "ok": false,
+        "prompt_n": 23261,
+        "wall_s": 54.92
+      },
+      "coldpage_raw": {
+        "pred": "D",
+        "ok": true,
+        "prefill_prompt_n": 13331,
+        "q_cache_n": 13332,
+        "total_s": 33.53,
+        "save_ms": 126.7,
+        "total_pages": 68,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 31711
+      },
+      "coldpage_hevc10": {
+        "pred": "D",
+        "ok": true,
+        "matches_cp_raw": true,
+        "q_cache_n": 13332,
+        "raw_slot_mib": 631.97,
+        "ctxvid_mib": 372.99,
+        "raw_kv_mib": 260.39,
+        "hevc_kv_mib": 59.57,
+        "kv_ratio": 4.37,
+        "encode_ms": 2329.3,
+        "decode_ms": 2439.6,
+        "restore_ms": 101.0,
+        "wake_and_answer_s": 5.91
+      }
+    },
+    {
+      "idx": 22,
+      "id": "671b3cabbb02136c067d5252",
+      "domain": "Long-dialogue History Understanding",
+      "sub_domain": "Agent history QA",
+      "length": "short",
+      "difficulty": "hard",
+      "doc_chars": 166770,
+      "gold": "B",
+      "baseline_trunc": {
+        "pred": null,
+        "ok": false,
+        "prompt_n": 23350,
+        "wall_s": 56.56
+      },
+      "coldpage_raw": {
+        "pred": null,
+        "ok": false,
+        "prefill_prompt_n": 13357,
+        "q_cache_n": 13360,
+        "total_s": 34.48,
+        "save_ms": 126.5,
+        "total_pages": 113,
+        "paged_in": 20,
+        "full_fit": false,
+        "orig_est_tokens": 47649
+      },
+      "coldpage_hevc10": {
+        "pred": null,
+        "ok": false,
+        "matches_cp_raw": true,
+        "q_cache_n": 13360,
+        "raw_slot_mib": 632.72,
+        "ctxvid_mib": 375.5,
+        "raw_kv_mib": 260.94,
+        "hevc_kv_mib": 63.78,
+        "kv_ratio": 4.09,
+        "encode_ms": 2306.9,
+        "decode_ms": 2320.5,
+        "restore_ms": 83.9,
+        "wake_and_answer_s": 6.65
+      }
+    },
+    {
+      "idx": 23,
+      "id": "671b2e2dbb02136c067d515b",
+      "domain": "Long-dialogue History Understanding",
+      "sub_domain": "Dialogue history QA",
+      "length": "medium",
+      "difficulty": "easy",
+      "doc_chars": 555114,
+      "gold": "C",
+      "baseline_trunc": {
+        "pred": "C",
+        "ok": true,
+        "prompt_n": 23652,
+        "wall_s": 55.41
+      },
+      "coldpage_raw": {
+        "pred": "C",
+        "ok": true,
+        "prefill_prompt_n": 10770,
+        "q_cache_n": 10771,
+        "total_s": 28.71,
+        "save_ms": 159.8,
+        "total_pages": 377,
+        "paged_in": 20,
+        "full_fit": false,
+        "orig_est_tokens": 158605
+      },
+      "coldpage_hevc10": {
+        "pred": "D",
+        "ok": false,
+        "matches_cp_raw": false,
+        "q_cache_n": 10771,
+        "raw_slot_mib": 562.94,
+        "ctxvid_mib": 351.94,
+        "raw_kv_mib": 210.37,
+        "hevc_kv_mib": 51.19,
+        "kv_ratio": 4.11,
+        "encode_ms": 2199.1,
+        "decode_ms": 2222.4,
+        "restore_ms": 97.4,
+        "wake_and_answer_s": 7.15
+      }
+    },
+    {
+      "idx": 24,
+      "id": "6719d65ebb02136c067d45dc",
+      "domain": "Long-dialogue History Understanding",
+      "sub_domain": "Dialogue history QA",
+      "length": "medium",
+      "difficulty": "hard",
+      "doc_chars": 549043,
+      "gold": "C",
+      "baseline_trunc": {
+        "pred": "B",
+        "ok": false,
+        "prompt_n": 23259,
+        "wall_s": 53.55
+      },
+      "coldpage_raw": {
+        "pred": "B",
+        "ok": false,
+        "prefill_prompt_n": 10069,
+        "q_cache_n": 10070,
+        "total_s": 24.67,
+        "save_ms": 157.3,
+        "total_pages": 368,
+        "paged_in": 20,
+        "full_fit": false,
+        "orig_est_tokens": 156870
+      },
+      "coldpage_hevc10": {
+        "pred": "B",
+        "ok": false,
+        "matches_cp_raw": true,
+        "q_cache_n": 10070,
+        "raw_slot_mib": 544.05,
+        "ctxvid_mib": 344.81,
+        "raw_kv_mib": 196.68,
+        "hevc_kv_mib": 47.58,
+        "kv_ratio": 4.13,
+        "encode_ms": 2175.6,
+        "decode_ms": 2104.8,
+        "restore_ms": 73.6,
+        "wake_and_answer_s": 4.55
+      }
+    },
+    {
+      "idx": 25,
+      "id": "66fb6527bb02136c067c7b4f",
+      "domain": "Multi-Document QA",
+      "sub_domain": "Legal",
+      "length": "long",
+      "difficulty": "easy",
+      "doc_chars": 888194,
+      "gold": "B",
+      "baseline_trunc": {
+        "pred": "D",
+        "ok": false,
+        "prompt_n": 23426,
+        "wall_s": 54.51
+      },
+      "coldpage_raw": {
+        "pred": "B",
+        "ok": true,
+        "prefill_prompt_n": 8591,
+        "q_cache_n": 8594,
+        "total_s": 23.71,
+        "save_ms": 84.9,
+        "total_pages": 535,
+        "paged_in": 18,
+        "full_fit": false,
+        "orig_est_tokens": 254824
+      },
+      "coldpage_hevc10": {
+        "pred": "B",
+        "ok": true,
+        "matches_cp_raw": true,
+        "q_cache_n": 8594,
+        "raw_slot_mib": 504.27,
+        "ctxvid_mib": 330.0,
+        "raw_kv_mib": 167.85,
+        "hevc_kv_mib": 41.9,
+        "kv_ratio": 4.01,
+        "encode_ms": 1979.7,
+        "decode_ms": 2075.9,
+        "restore_ms": 119.9,
+        "wake_and_answer_s": 5.8
+      }
+    },
+    {
+      "idx": 26,
+      "id": "66f00f1a821e116aacb252cf",
+      "domain": "Multi-Document QA",
+      "sub_domain": "Academic",
+      "length": "long",
+      "difficulty": "hard",
+      "doc_chars": 1577668,
+      "gold": "B",
+      "baseline_trunc": {
+        "pred": null,
+        "ok": false,
+        "prompt_n": 23699,
+        "wall_s": 57.17
+      },
+      "coldpage_raw": {
+        "pred": null,
+        "ok": false,
+        "prefill_prompt_n": 10427,
+        "q_cache_n": 10428,
+        "total_s": 28.55,
+        "save_ms": 171.7,
+        "total_pages": 948,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 453985
+      },
+      "coldpage_hevc10": {
+        "pred": null,
+        "ok": false,
+        "matches_cp_raw": true,
+        "q_cache_n": 10428,
+        "raw_slot_mib": 553.7,
+        "ctxvid_mib": 349.53,
+        "raw_kv_mib": 203.67,
+        "hevc_kv_mib": 50.46,
+        "kv_ratio": 4.04,
+        "encode_ms": 2226.6,
+        "decode_ms": 2223.3,
+        "restore_ms": 97.6,
+        "wake_and_answer_s": 8.1
+      }
+    },
+    {
+      "idx": 27,
+      "id": "66f4ce9e821e116aacb31731",
+      "domain": "Multi-Document QA",
+      "sub_domain": "Governmental",
+      "length": "medium",
+      "difficulty": "easy",
+      "doc_chars": 241749,
+      "gold": "B",
+      "baseline_trunc": {
+        "pred": "D",
+        "ok": false,
+        "prompt_n": 23606,
+        "wall_s": 56.87
+      },
+      "coldpage_raw": {
+        "pred": null,
+        "ok": false,
+        "prefill_prompt_n": 9041,
+        "q_cache_n": 9044,
+        "total_s": 24.98,
+        "save_ms": 142.5,
+        "total_pages": 146,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 69201
+      },
+      "coldpage_hevc10": {
+        "pred": "B",
+        "ok": true,
+        "matches_cp_raw": false,
+        "q_cache_n": 9044,
+        "raw_slot_mib": 516.4,
+        "ctxvid_mib": 336.04,
+        "raw_kv_mib": 176.64,
+        "hevc_kv_mib": 43.93,
+        "kv_ratio": 4.02,
+        "encode_ms": 1971.7,
+        "decode_ms": 1929.2,
+        "restore_ms": 66.4,
+        "wake_and_answer_s": 7.03
+      }
+    },
+    {
+      "idx": 28,
+      "id": "66f379e8821e116aacb2d161",
+      "domain": "Multi-Document QA",
+      "sub_domain": "Academic",
+      "length": "medium",
+      "difficulty": "hard",
+      "doc_chars": 270679,
+      "gold": "D",
+      "baseline_trunc": {
+        "pred": "D",
+        "ok": true,
+        "prompt_n": 23162,
+        "wall_s": 53.69
+      },
+      "coldpage_raw": {
+        "pred": "D",
+        "ok": true,
+        "prefill_prompt_n": 10633,
+        "q_cache_n": 10636,
+        "total_s": 27.78,
+        "save_ms": 103.1,
+        "total_pages": 163,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 77983
+      },
+      "coldpage_hevc10": {
+        "pred": "D",
+        "ok": true,
+        "matches_cp_raw": true,
+        "q_cache_n": 10636,
+        "raw_slot_mib": 559.31,
+        "ctxvid_mib": 349.63,
+        "raw_kv_mib": 207.73,
+        "hevc_kv_mib": 51.34,
+        "kv_ratio": 4.05,
+        "encode_ms": 2055.3,
+        "decode_ms": 2064.0,
+        "restore_ms": 88.0,
+        "wake_and_answer_s": 6.71
+      }
+    },
+    {
+      "idx": 29,
+      "id": "66f245cc821e116aacb28698",
+      "domain": "Multi-Document QA",
+      "sub_domain": "Multi-news",
+      "length": "short",
+      "difficulty": "easy",
+      "doc_chars": 53982,
+      "gold": "C",
+      "baseline_trunc": {
+        "pred": "C",
+        "ok": true,
+        "prompt_n": 10433,
+        "wall_s": 25.58
+      },
+      "coldpage_raw": {
+        "pred": "C",
+        "ok": true,
+        "prefill_prompt_n": 8306,
+        "q_cache_n": 8307,
+        "total_s": 23.42,
+        "save_ms": 121.5,
+        "total_pages": 36,
+        "paged_in": 19,
+        "full_fit": false,
+        "orig_est_tokens": 15533
+      },
+      "coldpage_hevc10": {
+        "pred": "C",
+        "ok": true,
+        "matches_cp_raw": true,
+        "q_cache_n": 8307,
+        "raw_slot_mib": 496.54,
+        "ctxvid_mib": 329.22,
+        "raw_kv_mib": 162.25,
+        "hevc_kv_mib": 40.73,
+        "kv_ratio": 3.98,
+        "encode_ms": 1949.9,
+        "decode_ms": 1889.2,
+        "restore_ms": 69.5,
+        "wake_and_answer_s": 6.79
+      }
+    },
+    {
+      "idx": 30,
+      "id": "66faac15bb02136c067c73f3",
+      "domain": "Multi-Document QA",
+      "sub_domain": "Academic",
+      "length": "short",
+      "difficulty": "hard",
+      "doc_chars": 157019,
+      "gold": "C",
+      "baseline_trunc": {
+        "pred": "C",
+        "ok": true,
+        "prompt_n": 23533,
+        "wall_s": 57.34
+      },
+      "coldpage_raw": {
+        "pred": "C",
+        "ok": true,
+        "prefill_prompt_n": 10014,
+        "q_cache_n": 10015,
+        "total_s": 26.6,
+        "save_ms": 133.9,
+        "total_pages": 95,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 45448
+      },
+      "coldpage_hevc10": {
+        "pred": "D",
+        "ok": false,
+        "matches_cp_raw": false,
+        "q_cache_n": 10015,
+        "raw_slot_mib": 542.57,
+        "ctxvid_mib": 345.61,
+        "raw_kv_mib": 195.61,
+        "hevc_kv_mib": 48.62,
+        "kv_ratio": 4.02,
+        "encode_ms": 2163.9,
+        "decode_ms": 2151.0,
+        "restore_ms": 109.9,
+        "wake_and_answer_s": 7.18
+      }
+    },
+    {
+      "idx": 31,
+      "id": "66ead7bd5a08c7b9b35dca7a",
+      "domain": "Single-Document QA",
+      "sub_domain": "Academic",
+      "length": "long",
+      "difficulty": "easy",
+      "doc_chars": 1083804,
+      "gold": "D",
+      "baseline_trunc": {
+        "pred": "D",
+        "ok": true,
+        "prompt_n": 19855,
+        "wall_s": 46.26
+      },
+      "coldpage_raw": {
+        "pred": "D",
+        "ok": true,
+        "prefill_prompt_n": 13573,
+        "q_cache_n": 13575,
+        "total_s": 34.26,
+        "save_ms": 118.2,
+        "total_pages": 645,
+        "paged_in": 16,
+        "full_fit": false,
+        "orig_est_tokens": 324117
+      },
+      "coldpage_hevc10": {
+        "pred": "D",
+        "ok": true,
+        "matches_cp_raw": true,
+        "q_cache_n": 13575,
+        "raw_slot_mib": 638.51,
+        "ctxvid_mib": 377.57,
+        "raw_kv_mib": 265.14,
+        "hevc_kv_mib": 62.95,
+        "kv_ratio": 4.21,
+        "encode_ms": 2358.6,
+        "decode_ms": 2499.5,
+        "restore_ms": 95.2,
+        "wake_and_answer_s": 5.79
+      }
+    },
+    {
+      "idx": 32,
+      "id": "66ee4c55821e116aacb21596",
+      "domain": "Single-Document QA",
+      "sub_domain": "Academic",
+      "length": "long",
+      "difficulty": "hard",
+      "doc_chars": 1223145,
+      "gold": "D",
+      "baseline_trunc": {
+        "pred": "C",
+        "ok": false,
+        "prompt_n": 23390,
+        "wall_s": 54.11
+      },
+      "coldpage_raw": {
+        "pred": "D",
+        "ok": true,
+        "prefill_prompt_n": 10748,
+        "q_cache_n": 10751,
+        "total_s": 29.03,
+        "save_ms": 166.8,
+        "total_pages": 735,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 354927
+      },
+      "coldpage_hevc10": {
+        "pred": "C",
+        "ok": false,
+        "matches_cp_raw": false,
+        "q_cache_n": 10751,
+        "raw_slot_mib": 562.41,
+        "ctxvid_mib": 352.7,
+        "raw_kv_mib": 209.98,
+        "hevc_kv_mib": 52.03,
+        "kv_ratio": 4.04,
+        "encode_ms": 2100.6,
+        "decode_ms": 2195.5,
+        "restore_ms": 79.2,
+        "wake_and_answer_s": 5.35
+      }
+    },
+    {
+      "idx": 33,
+      "id": "66ec3aff821e116aacb1c52e",
+      "domain": "Single-Document QA",
+      "sub_domain": "Literary",
+      "length": "medium",
+      "difficulty": "easy",
+      "doc_chars": 329526,
+      "gold": "D",
+      "baseline_trunc": {
+        "pred": "D",
+        "ok": true,
+        "prompt_n": 23321,
+        "wall_s": 54.55
+      },
+      "coldpage_raw": {
+        "pred": "D",
+        "ok": true,
+        "prefill_prompt_n": 10937,
+        "q_cache_n": 10940,
+        "total_s": 28.78,
+        "save_ms": 139.2,
+        "total_pages": 198,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 94251
+      },
+      "coldpage_hevc10": {
+        "pred": "D",
+        "ok": true,
+        "matches_cp_raw": true,
+        "q_cache_n": 10940,
+        "raw_slot_mib": 567.5,
+        "ctxvid_mib": 354.88,
+        "raw_kv_mib": 213.67,
+        "hevc_kv_mib": 53.32,
+        "kv_ratio": 4.01,
+        "encode_ms": 2172.5,
+        "decode_ms": 2196.1,
+        "restore_ms": 115.8,
+        "wake_and_answer_s": 6.98
+      }
+    },
+    {
+      "idx": 34,
+      "id": "6723a770bb02136c067d7233",
+      "domain": "Single-Document QA",
+      "sub_domain": "Event ordering",
+      "length": "medium",
+      "difficulty": "hard",
+      "doc_chars": 492273,
+      "gold": "D",
+      "baseline_trunc": {
+        "pred": "B",
+        "ok": false,
+        "prompt_n": 23924,
+        "wall_s": 57.86
+      },
+      "coldpage_raw": {
+        "pred": null,
+        "ok": false,
+        "prefill_prompt_n": 11443,
+        "q_cache_n": 11446,
+        "total_s": 30.45,
+        "save_ms": 215.1,
+        "total_pages": 290,
+        "paged_in": 18,
+        "full_fit": false,
+        "orig_est_tokens": 140650
+      },
+      "coldpage_hevc10": {
+        "pred": "D",
+        "ok": true,
+        "matches_cp_raw": false,
+        "q_cache_n": 11446,
+        "raw_slot_mib": 581.14,
+        "ctxvid_mib": 357.2,
+        "raw_kv_mib": 223.55,
+        "hevc_kv_mib": 54.85,
+        "kv_ratio": 4.08,
+        "encode_ms": 2588.8,
+        "decode_ms": 2370.3,
+        "restore_ms": 94.6,
+        "wake_and_answer_s": 5.76
+      }
+    },
+    {
+      "idx": 35,
+      "id": "66f58d6c821e116aacb33e76",
+      "domain": "Single-Document QA",
+      "sub_domain": "Academic",
+      "length": "short",
+      "difficulty": "easy",
+      "doc_chars": 62808,
+      "gold": "C",
+      "baseline_trunc": {
+        "pred": "A",
+        "ok": false,
+        "prompt_n": 17889,
+        "wall_s": 42.93
+      },
+      "coldpage_raw": {
+        "pred": null,
+        "ok": false,
+        "prefill_prompt_n": 10093,
+        "q_cache_n": 10094,
+        "total_s": 26.89,
+        "save_ms": 127.5,
+        "total_pages": 38,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 18873
+      },
+      "coldpage_hevc10": {
+        "pred": null,
+        "ok": false,
+        "matches_cp_raw": true,
+        "q_cache_n": 10094,
+        "raw_slot_mib": 544.7,
+        "ctxvid_mib": 346.16,
+        "raw_kv_mib": 197.15,
+        "hevc_kv_mib": 48.81,
+        "kv_ratio": 4.04,
+        "encode_ms": 2007.7,
+        "decode_ms": 2012.4,
+        "restore_ms": 69.7,
+        "wake_and_answer_s": 6.46
+      }
+    },
+    {
+      "idx": 36,
+      "id": "66f53b9b821e116aacb332fc",
+      "domain": "Single-Document QA",
+      "sub_domain": "Academic",
+      "length": "short",
+      "difficulty": "hard",
+      "doc_chars": 99646,
+      "gold": "A",
+      "baseline_trunc": {
+        "pred": "A",
+        "ok": true,
+        "prompt_n": 24145,
+        "wall_s": 57.41
+      },
+      "coldpage_raw": {
+        "pred": "B",
+        "ok": false,
+        "prefill_prompt_n": 10638,
+        "q_cache_n": 10641,
+        "total_s": 27.94,
+        "save_ms": 98.5,
+        "total_pages": 60,
+        "paged_in": 17,
+        "full_fit": false,
+        "orig_est_tokens": 28774
+      },
+      "coldpage_hevc10": {
+        "pred": "B",
+        "ok": false,
+        "matches_cp_raw": true,
+        "q_cache_n": 10641,
+        "raw_slot_mib": 559.44,
+        "ctxvid_mib": 350.1,
+        "raw_kv_mib": 207.83,
+        "hevc_kv_mib": 51.79,
+        "kv_ratio": 4.01,
+        "encode_ms": 2069.1,
+        "decode_ms": 2368.3,
+        "restore_ms": 86.6,
+        "wake_and_answer_s": 6.41
+      }
+    }
+  ]
+}
