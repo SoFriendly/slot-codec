@@ -27,7 +27,7 @@ If you want to cut **live VRAM** during inference, use `llama-server -ctk q8_0 -
 
 Teacher-forced NLL, perplexity, and top-1 argmax agreement against raw `F16` over `512` held-out WikiText-2 test tokens conditioned on a restored `16,384`-token `qwen3:4b` KV cache (`2,304.3 MiB` raw `F16`). GPU slot 0 was erased before every restore and `cache_n = 16,383` was verified on every arm.
 
-Raw data: [`wikitext2_ppl_v2_qwen3_4b.json`](benchmarks/results/wikitext2_ppl_v2_qwen3_4b.json) · [`wikitext2_native_kv_qwen3_4b.json`](benchmarks/results/wikitext2_native_kv_qwen3_4b.json) · [`wikitext2_ppl_qwen3_4b.json`](benchmarks/results/wikitext2_ppl_qwen3_4b.json) · script: [`benchmarks/bench_ppl.py`](benchmarks/bench_ppl.py).
+Raw data: [`wikitext2_ppl_v2_qwen3_4b.json`](benchmarks/results/wikitext2_ppl_v2_qwen3_4b.json) (current harness) · [`wikitext2_native_kv_qwen3_4b.json`](benchmarks/results/wikitext2_native_kv_qwen3_4b.json) · script: [`benchmarks/bench_ppl.py`](benchmarks/bench_ppl.py). An earlier run ([`wikitext2_ppl_qwen3_4b.json`](benchmarks/results/wikitext2_ppl_qwen3_4b.json)) predates the `logit_bias` teacher-forcing fix and is kept for reference only — v2 supersedes it.
 
 | Codec / KV Mode | Size | Ratio | Encode | Decode | KV RMSE | Cosine | PPL | ΔPPL | % ΔPPL | Top-1 Agree |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -56,8 +56,6 @@ Requires Python 3.11+ and `ffmpeg` + `zstd`:
 ```sh
 brew install ffmpeg zstd llama.cpp
 pip install -e .
-
-slot-codec backends
 ```
 
 Save a slot from `llama-server`, compress it, and restore it later:
