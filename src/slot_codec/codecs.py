@@ -1383,6 +1383,7 @@ def decode_hevc10(blob: bytes, *, backend: str = "auto") -> bytes:
     s_pos = 0
     sink_pos = 0
     frames_read = 0
+    read_exc: BaseException | None = None
     try:
         for meta in header["blocks"]:
             rows = meta["rows"]
@@ -1425,6 +1426,8 @@ def decode_hevc10(blob: bytes, *, backend: str = "auto") -> bytes:
                 y10 = (y_plane[: r1 - r0, :cols] >> 6).astype(np.float32)
                 norm = (y10 - LUMA10_CENTER) / LUMA10_HALF
                 blk_out[sink_r + r0 : sink_r + r1, :] = (norm * scales[None, :]).astype("<f2")
+    except RuntimeError as exc:
+        read_exc = exc
     finally:
         # Drain any trailing bytes before closing stdout so ffmpeg exits cleanly
         try:
@@ -1437,8 +1440,14 @@ def decode_hevc10(blob: bytes, *, backend: str = "auto") -> bytes:
         feeder.join()
         rc = proc.wait()
 
+    if (rc != 0 or read_exc is not None) and resolved_backend == "nvenc":
+        # Some Linux/Colab containers ship libnvidia-encode (NVENC) without libnvcuvid (NVDEC).
+        # Fall back cleanly to CPU HEVC decode so NVENC-encoded archives still decode everywhere.
+        return decode_hevc10(blob, backend="cpu")
     if rc != 0:
         raise RuntimeError(f"hevc10 ({resolved_backend}) decode failed: {stderr_bytes.decode('utf-8', 'ignore')[:400]}")
+    if read_exc is not None:
+        raise read_exc
     if write_exc:
         raise write_exc[0]
 

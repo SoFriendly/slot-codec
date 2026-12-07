@@ -193,6 +193,7 @@ def main() -> None:
             "zero_kv_ctrl",
         ],
     )
+    ap.add_argument("--backend", default="auto", choices=["auto", "videotoolbox", "nvenc", "cpu"])
     ap.add_argument("--out", type=Path, required=True, help="Output JSON results path")
     args = ap.parse_args()
 
@@ -263,11 +264,11 @@ def main() -> None:
             else:
                 codec, q = spec, 65
             t_enc = time.perf_counter()
-            encoded = encode_slot(codec, orig_blob, parsed=parsed, hevc_quality=q, backend="auto")
+            encoded = encode_slot(codec, orig_blob, parsed=parsed, hevc_quality=q, backend=args.backend)
             enc_s = time.perf_counter() - t_enc
             comp_bytes = len(encoded)
             t_dec = time.perf_counter()
-            rebuilt = decode_slot(codec, encoded, backend="auto")
+            rebuilt = decode_slot(codec, encoded, backend=args.backend)
             dec_s = time.perf_counter() - t_dec
             fidelity = measure_kv_fidelity(orig_blob, rebuilt, parsed)
 
