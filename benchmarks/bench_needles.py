@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import gc
 import json
 import random
 import time
@@ -301,6 +302,8 @@ def main() -> None:
                 )
         finally:
             arm_path.unlink(missing_ok=True)
+            del rebuilt
+            gc.collect()
 
         exact_count = sum(1 for r in per_needle if r["exact_verbatim"])
         raw_match_count = sum(1 for r in per_needle if r["matches_raw"])

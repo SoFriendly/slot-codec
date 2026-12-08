@@ -20,6 +20,7 @@ Usage (once llama-server is running with --slot-save-path ./slots):
 from __future__ import annotations
 
 import argparse
+import gc
 import http.client
 import json
 import math
@@ -285,6 +286,8 @@ def main() -> None:
                 )
         finally:
             test_path.unlink(missing_ok=True)
+            del rebuilt
+            gc.collect()
 
         if base_ppl is None:
             base_ppl = ppl_res["ppl"]
