@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import math
+import mmap
 import shutil
 import struct
 import subprocess
@@ -316,10 +317,14 @@ def encode_q8_zstd(blob: bytes, parsed: ParsedSlot | None = None, level: int = 3
     )
 
 
-def decode_q8_zstd(blob: bytes) -> bytes:
+def decode_q8_zstd(blob: bytes, *, out_path: Path | None = None) -> bytes:
     header, comp_shell, comp_kv = _unpack_container(blob)
     if header.get("codec") == "zstd":
-        return _zstd_decompress(comp_shell)
+        raw = _zstd_decompress(comp_shell)
+        if out_path is not None:
+            out_path.write_bytes(raw)
+            return b""
+        return raw
     if header.get("codec") != "q8-zstd":
         raise ValueError(f"Expected q8-zstd container, got {header.get('codec')}")
 
@@ -328,18 +333,44 @@ def decode_q8_zstd(blob: bytes) -> bytes:
     scales_buf = memoryview(kv_payload)[: header["scales_bytes"]]
     quant_buf = memoryview(kv_payload)[header["scales_bytes"] :]
 
-    placements: list[tuple[int, int, bytes]] = []
-    s_pos = 0
-    q_pos = 0
-    for offset, length, rows, cols in header["blocks"]:
-        scales = np.frombuffer(scales_buf[s_pos : s_pos + cols * 2], dtype="<f2").astype(np.float32)
-        s_pos += cols * 2
-        q = np.frombuffer(quant_buf[q_pos : q_pos + rows * cols], dtype=np.int8).reshape(rows, cols)
-        q_pos += rows * cols
-        f16 = (q.astype(np.float32) * scales[None, :]).astype("<f2")
-        placements.append((offset, length, f16.tobytes()))
+    mm_file = mm_obj = out_buf = None
+    if out_path is not None:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        mm_file = out_path.open("w+b")
+        mm_file.truncate(header["total_bytes"])
+        mm_obj = mmap.mmap(mm_file.fileno(), header["total_bytes"], access=mmap.ACCESS_WRITE)
+        out_view = memoryview(mm_obj)
+    else:
+        out_buf = bytearray(header["total_bytes"])
+        out_view = memoryview(out_buf)
 
-    return _rebuild_from_shell(header["total_bytes"], header["spans"], shell_raw, placements)
+    try:
+        cursor = 0
+        for start, end in header["spans"]:
+            seg_len = end - start
+            out_view[start:end] = shell_raw[cursor : cursor + seg_len]
+            cursor += seg_len
+        s_pos = 0
+        q_pos = 0
+        for offset, length, rows, cols in header["blocks"]:
+            scales = np.frombuffer(scales_buf[s_pos : s_pos + cols * 2], dtype="<f2").astype(np.float32)
+            s_pos += cols * 2
+            q = np.frombuffer(quant_buf[q_pos : q_pos + rows * cols], dtype=np.int8).reshape(rows, cols)
+            q_pos += rows * cols
+            f16 = (q.astype(np.float32) * scales[None, :]).astype("<f2")
+            out_view[offset : offset + length] = memoryview(f16).cast("B")
+    finally:
+        out_view.release()
+        if mm_obj is not None:
+            mm_obj.flush()
+            mm_obj.close()
+        if mm_file is not None:
+            mm_file.close()
+
+    if out_path is not None:
+        return b""
+    assert out_buf is not None
+    return bytes(out_buf)
 
 
 # ------------------------------------------------------------------ lut4-zstd (16-level non-uniform LUT)
@@ -1000,10 +1031,14 @@ def encode_q4_block32_zstd(blob: bytes, parsed: ParsedSlot | None = None, *, zst
     return _pack_container(header, comp_shell, comp_kv)
 
 
-def decode_q4_block32_zstd(blob: bytes) -> bytes:
+def decode_q4_block32_zstd(blob: bytes, *, out_path: Path | None = None) -> bytes:
     header, comp_shell, comp_kv = _unpack_container(blob)
     if header.get("codec") == "zstd":
-        return _zstd_decompress(comp_shell)
+        raw = _zstd_decompress(comp_shell)
+        if out_path is not None:
+            out_path.write_bytes(raw)
+            return b""
+        return raw
     if header.get("codec") != "q4-block32-zstd":
         raise ValueError(f"Expected q4-block32-zstd container, got {header.get('codec')}")
 
@@ -1013,23 +1048,50 @@ def decode_q4_block32_zstd(blob: bytes) -> bytes:
     scales_buf = memoryview(lossless_raw)[8 + shell_len :]
     packed_buf = memoryview(_zstd_decompress(comp_kv))
 
-    placements: list[tuple[int, int, bytes]] = []
-    s_pos = 0
-    p_pos = 0
-    for meta in header["blocks"]:
-        rows, cols, n_groups = meta["rows"], meta["cols"], meta["n_groups"]
-        scales = np.frombuffer(scales_buf[s_pos : s_pos + n_groups * 2], dtype="<f2").astype(np.float32)
-        s_pos += n_groups * 2
-        packed_len = n_groups * 16  # 32 nibbles = 16 bytes per group
-        pk = np.frombuffer(packed_buf[p_pos : p_pos + packed_len], dtype=np.uint8)
-        p_pos += packed_len
-        q4 = np.empty(n_groups * 32, dtype=np.int16)
-        q4[0::2] = (pk >> 4).astype(np.int16) - 8
-        q4[1::2] = (pk & 0x0F).astype(np.int16) - 8
-        recon = (q4.reshape(n_groups, 32).astype(np.float32) * scales[:, None]).reshape(-1)[: rows * cols]
-        placements.append((meta["offset"], meta["length"], recon.reshape(rows, cols).astype("<f2").tobytes()))
+    mm_file = mm_obj = out_buf = None
+    if out_path is not None:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        mm_file = out_path.open("w+b")
+        mm_file.truncate(header["total_bytes"])
+        mm_obj = mmap.mmap(mm_file.fileno(), header["total_bytes"], access=mmap.ACCESS_WRITE)
+        out_view = memoryview(mm_obj)
+    else:
+        out_buf = bytearray(header["total_bytes"])
+        out_view = memoryview(out_buf)
 
-    return _rebuild_from_shell(header["total_bytes"], header["spans"], shell_raw, placements)
+    try:
+        cursor = 0
+        for start, end in header["spans"]:
+            seg_len = end - start
+            out_view[start:end] = shell_raw[cursor : cursor + seg_len]
+            cursor += seg_len
+        s_pos = 0
+        p_pos = 0
+        for meta in header["blocks"]:
+            rows, cols, n_groups = meta["rows"], meta["cols"], meta["n_groups"]
+            scales = np.frombuffer(scales_buf[s_pos : s_pos + n_groups * 2], dtype="<f2").astype(np.float32)
+            s_pos += n_groups * 2
+            packed_len = n_groups * 16  # 32 nibbles = 16 bytes per group
+            pk = np.frombuffer(packed_buf[p_pos : p_pos + packed_len], dtype=np.uint8)
+            p_pos += packed_len
+            q4 = np.empty(n_groups * 32, dtype=np.int16)
+            q4[0::2] = (pk >> 4).astype(np.int16) - 8
+            q4[1::2] = (pk & 0x0F).astype(np.int16) - 8
+            recon = (q4.reshape(n_groups, 32).astype(np.float32) * scales[:, None]).reshape(-1)[: rows * cols]
+            f16 = recon.reshape(rows, cols).astype("<f2")
+            out_view[meta["offset"] : meta["offset"] + meta["length"]] = memoryview(f16).cast("B")
+    finally:
+        out_view.release()
+        if mm_obj is not None:
+            mm_obj.flush()
+            mm_obj.close()
+        if mm_file is not None:
+            mm_file.close()
+
+    if out_path is not None:
+        return b""
+    assert out_buf is not None
+    return bytes(out_buf)
 
 
 # ------------------------------------------------------------------ hevc10 (Apple Media Engine)
@@ -1318,11 +1380,15 @@ def _read_exact(stream, n: int) -> bytes:
     return chunks[0] if len(chunks) == 1 else b"".join(chunks)
 
 
-def decode_hevc10(blob: bytes, *, backend: str = "auto") -> bytes:
-    """Streaming frame-by-frame hardware HEVC decode directly into the output slot buffer."""
+def decode_hevc10(blob: bytes, *, backend: str = "auto", out_path: Path | None = None) -> bytes:
+    """Streaming frame-by-frame hardware HEVC decode directly into memory or an mmap file on disk."""
     header, comp_lossless, hevc_stream = _unpack_container(blob)
     if header.get("codec") == "zstd":
-        return _zstd_decompress(comp_lossless)
+        raw = _zstd_decompress(comp_lossless)
+        if out_path is not None:
+            out_path.write_bytes(raw)
+            return b""
+        return raw
     if header.get("codec") != "hevc10":
         raise ValueError(f"Expected hevc10 container, got {header.get('codec')}")
 
@@ -1340,12 +1406,25 @@ def decode_hevc10(blob: bytes, *, backend: str = "auto") -> bytes:
         sink_buf = memoryview(b"")
     scale_mode = header.get("scale_mode", "global")
 
-    # Pre-allocate final output buffer once and fill lossless shell immediately
-    out = bytearray(header["total_bytes"])
+    # Allocate output buffer: mmap-backed file on disk when out_path is given (near-zero RAM),
+    # or a single bytearray in memory otherwise.
+    mm_file = None
+    mm_obj = None
+    out_buf = None
+    if out_path is not None:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        mm_file = out_path.open("w+b")
+        mm_file.truncate(header["total_bytes"])
+        mm_obj = mmap.mmap(mm_file.fileno(), header["total_bytes"], access=mmap.ACCESS_WRITE)
+        out_view = memoryview(mm_obj)
+    else:
+        out_buf = bytearray(header["total_bytes"])
+        out_view = memoryview(out_buf)
+
     cursor = 0
     for start, end in header["spans"]:
         seg_len = end - start
-        out[start:end] = shell_raw[cursor : cursor + seg_len]
+        out_view[start:end] = shell_raw[cursor : cursor + seg_len]
         cursor += seg_len
 
     width = header["width"]
@@ -1379,7 +1458,6 @@ def decode_hevc10(blob: bytes, *, backend: str = "auto") -> bytes:
     feeder = threading.Thread(target=_feed_bitstream, daemon=True)
     feeder.start()
 
-    out_view = memoryview(out)
     s_pos = 0
     sink_pos = 0
     frames_read = 0
@@ -1426,6 +1504,7 @@ def decode_hevc10(blob: bytes, *, backend: str = "auto") -> bytes:
                 y10 = (y_plane[: r1 - r0, :cols] >> 6).astype(np.float32)
                 norm = (y10 - LUMA10_CENTER) / LUMA10_HALF
                 blk_out[sink_r + r0 : sink_r + r1, :] = (norm * scales[None, :]).astype("<f2")
+            del blk_out
     except RuntimeError as exc:
         read_exc = exc
     finally:
@@ -1439,11 +1518,17 @@ def decode_hevc10(blob: bytes, *, backend: str = "auto") -> bytes:
         proc.stderr.close()
         feeder.join()
         rc = proc.wait()
+        out_view.release()
+        if mm_obj is not None:
+            mm_obj.flush()
+            mm_obj.close()
+        if mm_file is not None:
+            mm_file.close()
 
     if (rc != 0 or read_exc is not None) and resolved_backend == "nvenc":
         # Some Linux/Colab containers ship libnvidia-encode (NVENC) without libnvcuvid (NVDEC).
         # Fall back cleanly to CPU HEVC decode so NVENC-encoded archives still decode everywhere.
-        return decode_hevc10(blob, backend="cpu")
+        return decode_hevc10(blob, backend="cpu", out_path=out_path)
     if rc != 0:
         raise RuntimeError(f"hevc10 ({resolved_backend}) decode failed: {stderr_bytes.decode('utf-8', 'ignore')[:400]}")
     if read_exc is not None:
@@ -1451,7 +1536,26 @@ def decode_hevc10(blob: bytes, *, backend: str = "auto") -> bytes:
     if write_exc:
         raise write_exc[0]
 
-    return bytes(out)
+    if out_path is not None:
+        return b""
+    assert out_buf is not None
+    return bytes(out_buf)
+
+
+def decode_slot_to_file(codec: str, encoded: bytes, out_path: Path, *, backend: str = "auto") -> None:
+    """Decode an encoded slot directly to disk with minimal host RAM overhead."""
+    if codec == "hevc10":
+        decode_hevc10(encoded, backend=backend, out_path=out_path)
+        return
+    if codec == "q8-zstd":
+        decode_q8_zstd(encoded, out_path=out_path)
+        return
+    if codec == "q4-block32-zstd":
+        decode_q4_block32_zstd(encoded, out_path=out_path)
+        return
+    data = decode_slot(codec, encoded, backend=backend)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_bytes(data)
 
 
 # ------------------------------------------------------------------ Registry

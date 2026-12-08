@@ -24,13 +24,15 @@ import gc
 import http.client
 import json
 import math
+import mmap
+import shutil
 import time
 import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
 
 from slot_codec.bench import measure_kv_fidelity
-from slot_codec.codecs import decode_slot, encode_slot
+from slot_codec.codecs import decode_slot_to_file, encode_slot
 from slot_codec.slot_format import parse_slot
 
 WIKITEXT2_TEST_URLS = (
@@ -233,12 +235,14 @@ def main() -> None:
     raw_name = "ppl_raw_prefix.bin"
     _save_slot(host, port, raw_name)
     orig_path = args.slot_dir / raw_name
-    orig_blob = orig_path.read_bytes()
-    parsed = parse_slot(orig_blob)
+    raw_size = orig_path.stat().st_size
+    orig_fh = orig_path.open("rb")
+    orig_mm = mmap.mmap(orig_fh.fileno(), 0, access=mmap.ACCESS_READ)
+    parsed = parse_slot(orig_mm)
     mb = 1024 * 1024
     print(
-        f"Prefilled in {prefill_s:.1f}s | slot={len(orig_blob)/mb:.1f} MiB "
-        f"| f16_kv={parsed.f16_kv_bytes/mb:.1f} MiB ({100*parsed.f16_kv_bytes/len(orig_blob):.1f}%)",
+        f"Prefilled in {prefill_s:.1f}s | slot={raw_size/mb:.1f} MiB "
+        f"| f16_kv={parsed.f16_kv_bytes/mb:.1f} MiB ({100*parsed.f16_kv_bytes/raw_size:.1f}%)",
         flush=True,
     )
 
@@ -247,85 +251,95 @@ def main() -> None:
     base_nll: float | None = None
     base_top1: list[int] | None = None
 
-    for spec in args.codecs:
-        if spec == "raw":
-            rebuilt = orig_blob
-            comp_bytes = len(orig_blob)
-            enc_s = dec_s = 0.0
-            fidelity = {"rmse": 0.0, "max_abs_err": 0.0, "mean_cosine": 1.0}
-        elif spec == "zero_kv_ctrl":
-            rebuilt = _zero_kv_blob(orig_blob)
-            comp_bytes = 0
-            enc_s = dec_s = 0.0
-            fidelity = measure_kv_fidelity(orig_blob, rebuilt, parsed)
-        else:
-            if ":" in spec:
-                codec, q_str = spec.split(":", 1)
-                q = int(q_str)
+    try:
+        for spec in args.codecs:
+            test_name = raw_name if spec == "raw" else f"ppl_arm_{spec.replace(':', '_')}.bin"
+            test_path = args.slot_dir / test_name
+            if spec == "raw":
+                comp_bytes = raw_size
+                enc_s = dec_s = 0.0
+                fidelity = {"rmse": 0.0, "max_abs_err": 0.0, "mean_cosine": 1.0}
+            elif spec == "zero_kv_ctrl":
+                shutil.copyfile(orig_path, test_path)
+                with test_path.open("r+b") as zfh, mmap.mmap(zfh.fileno(), 0, access=mmap.ACCESS_WRITE) as zmm:
+                    for blk in parsed.f16_kv_blocks:
+                        zmm[blk.byte_offset : blk.byte_offset + blk.byte_length] = bytes(blk.byte_length)
+                    zmm.flush()
+                comp_bytes = 0
+                enc_s = dec_s = 0.0
+                with test_path.open("rb") as afh, mmap.mmap(afh.fileno(), 0, access=mmap.ACCESS_READ) as amm:
+                    fidelity = measure_kv_fidelity(orig_mm, amm, parsed)
             else:
-                codec, q = spec, 65
-            t_enc = time.perf_counter()
-            encoded = encode_slot(codec, orig_blob, parsed=parsed, hevc_quality=q, backend=args.backend)
-            enc_s = time.perf_counter() - t_enc
-            comp_bytes = len(encoded)
-            t_dec = time.perf_counter()
-            rebuilt = decode_slot(codec, encoded, backend=args.backend)
-            dec_s = time.perf_counter() - t_dec
-            fidelity = measure_kv_fidelity(orig_blob, rebuilt, parsed)
+                if ":" in spec:
+                    codec, q_str = spec.split(":", 1)
+                    q = int(q_str)
+                else:
+                    codec, q = spec, 65
+                t_enc = time.perf_counter()
+                encoded = encode_slot(codec, orig_mm, parsed=parsed, hevc_quality=q, backend=args.backend)
+                enc_s = time.perf_counter() - t_enc
+                comp_bytes = len(encoded)
+                t_dec = time.perf_counter()
+                decode_slot_to_file(codec, encoded, test_path, backend=args.backend)
+                dec_s = time.perf_counter() - t_dec
+                del encoded
+                gc.collect()
+                with test_path.open("rb") as afh, mmap.mmap(afh.fileno(), 0, access=mmap.ACCESS_READ) as amm:
+                    fidelity = measure_kv_fidelity(orig_mm, amm, parsed)
 
-        test_name = f"ppl_arm_{spec.replace(':', '_')}.bin"
-        test_path = args.slot_dir / test_name
-        test_path.write_bytes(rebuilt)
-        try:
-            _erase_slot(host, port)
-            restore_ms, _ = _restore_slot(host, port, test_name)
-            ppl_res = _eval_teacher_forced_nll(host, port, prefix_tokens, eval_tokens)
-            if ppl_res["cache_n"] < len(prefix_tokens) - 8:
-                raise RuntimeError(
-                    f"Slot cache miss on {spec}: cache_n={ppl_res['cache_n']} < {len(prefix_tokens)}"
-                )
-        finally:
-            test_path.unlink(missing_ok=True)
-            del rebuilt
-            gc.collect()
+            try:
+                _erase_slot(host, port)
+                restore_ms, _ = _restore_slot(host, port, test_name)
+                ppl_res = _eval_teacher_forced_nll(host, port, prefix_tokens, eval_tokens)
+                if ppl_res["cache_n"] < len(prefix_tokens) - 8:
+                    raise RuntimeError(
+                        f"Slot cache miss on {spec}: cache_n={ppl_res['cache_n']} < {len(prefix_tokens)}"
+                    )
+            finally:
+                if spec != "raw":
+                    test_path.unlink(missing_ok=True)
+                gc.collect()
 
-        if base_ppl is None:
-            base_ppl = ppl_res["ppl"]
-            base_nll = ppl_res["mean_nll"]
-            base_top1 = ppl_res["top1_ids"]
+            if base_ppl is None:
+                base_ppl = ppl_res["ppl"]
+                base_nll = ppl_res["mean_nll"]
+                base_top1 = ppl_res["top1_ids"]
 
-        top1_agree = (
-            sum(1 for a, b in zip(base_top1, ppl_res["top1_ids"]) if a == b) / max(1, len(base_top1))
-            if base_top1 is not None
-            else 1.0
-        )
+            top1_agree = (
+                sum(1 for a, b in zip(base_top1, ppl_res["top1_ids"]) if a == b) / max(1, len(base_top1))
+                if base_top1 is not None
+                else 1.0
+            )
 
-        row = {
-            "label": spec,
-            "raw_mib": round(len(orig_blob) / mb, 2),
-            "compressed_mib": round(comp_bytes / mb, 2) if comp_bytes else None,
-            "ratio": round(len(orig_blob) / comp_bytes, 3) if comp_bytes else None,
-            "encode_s": round(enc_s, 2),
-            "decode_s": round(dec_s, 2),
-            "restore_ms": round(restore_ms, 1),
-            "rmse": round(fidelity["rmse"], 5),
-            "cosine": round(fidelity["mean_cosine"], 6),
-            "nll": ppl_res["mean_nll"],
-            "delta_nll": round(ppl_res["mean_nll"] - base_nll, 6),
-            "ppl": ppl_res["ppl"],
-            "delta_ppl": round(ppl_res["ppl"] - base_ppl, 5),
-            "pct_delta_ppl": round(100.0 * (ppl_res["ppl"] - base_ppl) / base_ppl, 3),
-            "top1_agree": round(top1_agree, 4),
-            "eval_mode": ppl_res["mode"],
-            "cache_n": ppl_res["cache_n"],
-        }
-        results.append(row)
-        print(
-            f"{spec:14s} | ratio={str(row['ratio']):>6s}x | rmse={row['rmse']:.4f} | cos={row['cosine']:.5f} "
-            f"| PPL={row['ppl']:.4f} (ΔPPL={row['delta_ppl']:+.4f}, {row['pct_delta_ppl']:+.2f}%) "
-            f"| top1={100*top1_agree:.1f}% | cache_n={row['cache_n']}",
-            flush=True,
-        )
+            row = {
+                "label": spec,
+                "raw_mib": round(raw_size / mb, 2),
+                "compressed_mib": round(comp_bytes / mb, 2) if comp_bytes else None,
+                "ratio": round(raw_size / comp_bytes, 3) if comp_bytes else None,
+                "encode_s": round(enc_s, 2),
+                "decode_s": round(dec_s, 2),
+                "restore_ms": round(restore_ms, 1),
+                "rmse": round(fidelity["rmse"], 5),
+                "cosine": round(fidelity["mean_cosine"], 6),
+                "nll": ppl_res["mean_nll"],
+                "delta_nll": round(ppl_res["mean_nll"] - base_nll, 6),
+                "ppl": ppl_res["ppl"],
+                "delta_ppl": round(ppl_res["ppl"] - base_ppl, 5),
+                "pct_delta_ppl": round(100.0 * (ppl_res["ppl"] - base_ppl) / base_ppl, 3),
+                "top1_agree": round(top1_agree, 4),
+                "eval_mode": ppl_res["mode"],
+                "cache_n": ppl_res["cache_n"],
+            }
+            results.append(row)
+            print(
+                f"{spec:14s} | ratio={str(row['ratio']):>6s}x | rmse={row['rmse']:.4f} | cos={row['cosine']:.5f} "
+                f"| PPL={row['ppl']:.4f} (ΔPPL={row['delta_ppl']:+.4f}, {row['pct_delta_ppl']:+.2f}%) "
+                f"| top1={100*top1_agree:.1f}% | cache_n={row['cache_n']}",
+                flush=True,
+            )
+    finally:
+        orig_mm.close()
+        orig_fh.close()
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(
@@ -334,7 +348,7 @@ def main() -> None:
                 "corpus": corpus_name,
                 "prefix_tokens": len(prefix_tokens),
                 "eval_tokens": len(eval_tokens),
-                "raw_slot_bytes": len(orig_blob),
+                "raw_slot_bytes": raw_size,
                 "f16_kv_bytes": parsed.f16_kv_bytes,
                 "results": results,
             },
