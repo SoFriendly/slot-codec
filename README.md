@@ -4,7 +4,7 @@ Compress `llama-server` `.bin` KV cache slot files into `.ctxvid` archives on di
 
 Headers, token IDs, cell metadata, hybrid recurrent/DeltaNet states, and the first 4 attention-sink tokens of every KV block stay bit-exact `F16`. Only the attention K/V tensors are compressed.
 
-Built and tested on macOS (Apple Silicon M1–M4). Pure-CPU `q8-zstd`, `q4-block32-zstd`, and `bitplane-zstd` work cross-platform; Linux/NVIDIA `hevc_nvenc` is implemented but untested on real hardware.
+Built and tested on macOS (Apple Silicon M1–M4). Pure-CPU `q8-zstd`, `q4-block32-zstd`, and `bitplane-zstd` work cross-platform (and are benchmarked on Linux/CUDA below); Linux/NVIDIA `hevc_nvenc` was switched to `-rc constqp -qp` after a Colab T4 run hit NVENC's default VBR bitrate cap (pending re-run).
 
 <p align="center">
   <img src="assets/qwen4_kv_frames_2x2.png" alt="Qwen4 30k-token K and V attention cache rendered as 10-bit monochrome video frames" width="680" />
@@ -44,10 +44,36 @@ Raw data: [`wikitext2_ppl_v2_qwen3_4b.json`](benchmarks/results/wikitext2_ppl_v2
 | `hevc10 q=40` | `229.7 MiB` | `10.03×` | `3.8 s` | `3.5 s` | `0.7235` | `0.93341` | `10.4406` | `+2.6957` | `+34.80%` | `84.0%` |
 | `zero_kv_ctrl` (zeroed KV control) | *(zeroed)* | — | — | — | `2.7146` | — | `112.8740` | `+105.1290` | `+1357.38%` | `37.5%` |
 
-Summary of the numbers:
+Summary of the numbers (`qwen3:4b`):
 - For single-slot ~4× offline archiving, `q4-block32-zstd` (`--preset q4`, `4.24×`, `+2.58%` `ΔPPL`) beats `hevc10 q=65` (`3.53×`, `+5.11%` `ΔPPL`) on dense perplexity, and doesn't need `ffmpeg`.
 - At 0% GPU, `hevc10 q=75` (`2.80×`) gets 4.4× lower RMSE than `q4-block32-zstd`, lower `ΔPPL` (`+1.67%`), and `98.4%` top-1 agreement (ahead of both `llama.cpp q4_0` at `95.3%` and `q4-block32-zstd` at `94.9%`).
 - Keeping tokens `0..3` bit-exact `F16` and scaling per 512-token tile keeps `hevc10` smooth down to `q=50` (`5.80×`, `91.0%` top-1) and `q=40` (`10.03×`, `84.0%` top-1), where 4-bit block quantization bottoms out around `4.2×`.
+
+### Second model family: `Llama-3.1-8B-Instruct` WikiText-2 `ΔPPL` (16k prefix, Colab T4)
+
+Same `16,384`-token prefix + `512`-token teacher-forced WikiText-2 evaluation (`2,048.3 MiB` raw `F16`, `cache_n = 16,383`). Raw data: [`wikitext2_ppl_llama31_8b_nvenc.json`](benchmarks/results/wikitext2_ppl_llama31_8b_nvenc.json) · [`wikitext2_ppl_llama31_8b_native.json`](benchmarks/results/wikitext2_ppl_llama31_8b_native.json). *(NVENC `hevc10` rows from this run are omitted because `-rc vbr -cq` hit T4's default VBR bitrate cap at ~47× across all qualities; fixed to `-rc constqp -qp`, pending re-run.)*
+
+| Codec / KV Mode | Size | Ratio | KV RMSE | Cosine | PPL | ΔPPL | % ΔPPL | Top-1 Agree |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `raw` (`llama.cpp -ctk/-ctv f16`) | `2,048.3 MiB` | `1.00×` | `0.0000` | `1.00000` | `4.9727` | `+0.0000` | `+0.00%` | `100.0%` |
+| `llama.cpp -ctk/-ctv q8_0` (raw / +zstd) | `1,088.3` / `1,039.5 MiB` | `1.88×` / `1.97×` | — | — | `4.9759` | `+0.0033` | `+0.07%` | `98.4%` |
+| `q8-zstd` (`--preset near-lossless`) | `902.7 MiB` | `2.27×` | `0.0103` | `0.99996` | `4.9767` | `+0.0040` | `+0.08%` | `98.8%` |
+| `llama.cpp -ctk/-ctv q4_0` (raw / +zstd) | `576.3` / `542.7 MiB` | `3.55×` / `3.77×` | — | — | `4.9965` | `+0.0238` | `+0.48%` | `94.7%` |
+| `q4-block32-zstd` (`--preset q4`) | `497.0 MiB` | `4.12×` | `0.2057` | `0.99305` | `4.9820` | `+0.0093` | `+0.19%` | `96.7%` |
+| `zero_kv_ctrl` (zeroed KV control) | *(zeroed)* | — | `1.6095` | — | `1882.04` | `+1877.07` | `+37748%` | `10.7%` |
+
+On Llama-3.1-8B, offline `q4-block32-zstd` beats native `llama.cpp -ctk/-ctv q4_0` on both disk size (`4.12×` vs `3.55×`) and accuracy (`+0.19%` vs `+0.48%` `ΔPPL`, `96.7%` vs `94.7%` top-1), because it quantizes from exact `F16` after prefill instead of accumulating 4-bit attention error during prefill.
+
+### 32k-token 10-needle verbatim recall (`Llama-3.1-8B` & `qwen3:4b`)
+
+10 random verbatim needles (UUIDs, API keys, dollar amounts) placed at 5%–95% depth in a ~33k-token document, evaluated via `benchmarks/bench_needles.py` after erasing slot 0 and restoring from disk (`min_cache_n = 33,103` for Llama-3.1-8B, `33,932` for `qwen3:4b`). Raw data: [`needles_32k_llama31_8b_native.json`](benchmarks/results/needles_32k_llama31_8b_native.json) · [`needles_32k_llama31_8b_nvenc.json`](benchmarks/results/needles_32k_llama31_8b_nvenc.json) · [`needles_32k_qwen3_4b_native.json`](benchmarks/results/needles_32k_qwen3_4b_native.json) · [`needles_32k_qwen3_4b_nvenc.json`](benchmarks/results/needles_32k_qwen3_4b_nvenc.json).
+
+| Model (Raw F16 Size) | `raw F16` | Native `q8_0` (+zstd) | Offline `q8-zstd` | Native `q4_0` (+zstd) | Offline `q4-block32-zstd` | `zero_kv_ctrl` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Llama-3.1-8B** (`4,140 MiB`) | `10/10` (`1.00×`) | `10/10` (`1.88×` / `1.97×`) | `10/10` (`2.28×`) | `10/10` (`3.55×` / `3.78×`) | **`10/10`** (`4.11×`, `1.000` sim) | `0/10` |
+| **qwen3:4b** (`4,775 MiB`) | `10/10` (`1.00×`) | `10/10` (`1.88×` / `1.96×`) | `10/10` (`2.32×`) | `9/10` (`3.56×` / `3.81×`) | **`9/10`** (`4.24×`, `0.901` sim) | `0/10` |
+
+In a separate 100-fact exact-retrieval stress test on `qwen3:4b` ([`exact100_qwen3_4b_nvenc.json`](benchmarks/results/exact100_qwen3_4b_nvenc.json)), `q8-zstd` held full accuracy (`75/100` correct vs `75/100` raw, `90/100` exact match against raw) while `q4-block32-zstd` dropped to `27/100`, showing that `qwen3:4b` is much more sensitive to 4-bit KV on dense 100-fact retrieval than Llama-3.1-8B is on 32k 10-needle recall.
 
 ## Quickstart (macOS / Apple Silicon)
 
@@ -199,7 +225,7 @@ Related KV compression papers and systems:
 Limitations:
 - **Single-slot `hevc10` vs native `q4_0`:** on a single isolated dense `qwen3:4b` slot, `llama.cpp`'s online `-ctk/-ctv q4_0` (`3.56–3.82×`, `+1.50%` `ΔPPL`) and offline `q4-block32-zstd` (`4.24×`, `+2.58%` `ΔPPL`) beat `hevc10 q=65` (`3.53×`, `+5.11%` `ΔPPL`) on WikiText-2 `ΔPPL`.
 - **`F16` KV blocks only:** slots saved from a `llama-server` running `-ctk q8_0` or `-ctk q4_0` currently pass through losslessly via `zstd`.
-- **Platform testing:** `hevc_videotoolbox` is tested on Apple M4 Pro; `--backend nvenc` (`hevc_nvenc` / `-hwaccel cuda`) is unit-tested at the command-builder level only.
+- **Platform testing:** `hevc_videotoolbox` is tested on Apple M4 Pro; `--backend nvenc` hit a default VBR bitrate ceiling on Colab T4 under `-rc vbr -cq` and was switched to `-rc constqp -qp` (verified by unit test, pending a fresh NVIDIA hardware re-run).
 - **Hybrid slot overhead:** on Qwen4-35B-A3B, 56.7% of the `.bin` is lossless non-KV state (`477 MiB` of 7 `SCKP` checkpoints), capping whole-file compression at `~1.75×` even when KV itself compresses `4.39×`.
 - **`llama.cpp` format drift:** `slot_format.py` supports v2/v3 and v4 (b12977+ standard and MRoPE) and falls back to lossless passthrough on unknown versions.
 

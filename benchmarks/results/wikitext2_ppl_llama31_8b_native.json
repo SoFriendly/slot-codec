@@ -1,0 +1,48 @@
+{
+  "prefix_tokens": 16384,
+  "eval_tokens": 512,
+  "results": [
+    {
+      "label": "llama.cpp -ctk/-ctv f16",
+      "slot_mib": 2048.25,
+      "ratio_vs_f16": 1.0,
+      "zstd_mib": 1868.6,
+      "zstd_ratio_vs_f16": 1.096,
+      "nll": 1.603957,
+      "delta_nll": 0.0,
+      "ppl": 4.97267,
+      "delta_ppl": 0.0,
+      "pct_delta_ppl": 0.0,
+      "top1_agree": 1.0,
+      "cache_n": 16383
+    },
+    {
+      "label": "llama.cpp -ctk/-ctv q8_0",
+      "slot_mib": 1088.25,
+      "ratio_vs_f16": 1.882,
+      "zstd_mib": 1039.52,
+      "zstd_ratio_vs_f16": 1.97,
+      "nll": 1.604614,
+      "delta_nll": 0.000657,
+      "ppl": 4.97594,
+      "delta_ppl": 0.00327,
+      "pct_delta_ppl": 0.066,
+      "top1_agree": 0.9844,
+      "cache_n": 16383
+    },
+    {
+      "label": "llama.cpp -ctk/-ctv q4_0",
+      "slot_mib": 576.25,
+      "ratio_vs_f16": 3.554,
+      "zstd_mib": 542.74,
+      "zstd_ratio_vs_f16": 3.774,
+      "nll": 1.60874,
+      "delta_nll": 0.004783,
+      "ppl": 4.99651,
+      "delta_ppl": 0.02384,
+      "pct_delta_ppl": 0.479,
+      "top1_agree": 0.9473,
+      "cache_n": 16383
+    }
+  ]
+}

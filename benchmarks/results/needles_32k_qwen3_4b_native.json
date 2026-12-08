@@ -1,0 +1,379 @@
+{
+  "results": [
+    {
+      "label": "llama.cpp -ctk/-ctv f16",
+      "slot_mib": 4774.6,
+      "ratio_vs_f16": 1.0,
+      "zstd_mib": 4383.96,
+      "zstd_ratio_vs_f16": 1.089,
+      "restore_ms": 13457.8,
+      "verbatim_exact": 10,
+      "total": 10,
+      "matches_raw_exact": 10,
+      "mean_char_similarity": 1.0,
+      "min_cache_n": 33932,
+      "needles": [
+        {
+          "id": "uuid_beacon_01",
+          "kind": "uuid",
+          "depth_pct": 5.0,
+          "expected": "4344a992-02a4-706c-d466-7cff8c489813",
+          "reply": "4344a992-02a4-706c-d466-7cff8c489813",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33932
+        },
+        {
+          "id": "apikey_cobalt_02",
+          "kind": "api_key",
+          "depth_pct": 15.0,
+          "expected": "sk_test_3qGnLGBQZHtiwA8yau75rbtEL8F8",
+          "reply": "sk_test_3qGnLGBQZHtiwA8yau75rbtEL8F8",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "amount_ledger_03",
+          "kind": "amount",
+          "depth_pct": 25.0,
+          "expected": "$14,782.63",
+          "reply": "$14,782.63",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "uuid_kestrel_04",
+          "kind": "uuid",
+          "depth_pct": 35.0,
+          "expected": "f50afac4-2187-a249-2c94-4c3f1e5a4154",
+          "reply": "f50afac4-2187-a249-2c94-4c3f1e5a4154",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "apikey_quartz_05",
+          "kind": "api_key",
+          "depth_pct": 45.0,
+          "expected": "whsec_vkDwsbJpLPmTjXtnxYBqTyZc3x3K",
+          "reply": "whsec_vkDwsbJpLPmTjXtnxYBqTyZc3x3K",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "amount_audit_06",
+          "kind": "amount",
+          "depth_pct": 55.0,
+          "expected": "$93,418.27",
+          "reply": "$93,418.27",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "uuid_veridian_07",
+          "kind": "uuid",
+          "depth_pct": 65.0,
+          "expected": "ce11a513-798f-cfc5-c1f7-02640db7ba53",
+          "reply": "ce11a513-798f-cfc5-c1f7-02640db7ba53",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "apikey_obsidian_08",
+          "kind": "api_key",
+          "depth_pct": 75.0,
+          "expected": "tok_ro_6j9XCzuYT7SWXvSWEVaz8D5DEKWs",
+          "reply": "tok_ro_6j9XCzuYT7SWXvSWEVaz8D5DEKWs",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "amount_escrow_09",
+          "kind": "amount",
+          "depth_pct": 85.0,
+          "expected": "$261,905.49",
+          "reply": "$261,905.49",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "uuid_halcyon_10",
+          "kind": "uuid",
+          "depth_pct": 95.0,
+          "expected": "32e3d2cd-ae9f-333b-92bb-5491daf3f7c1",
+          "reply": "32e3d2cd-ae9f-333b-92bb-5491daf3f7c1",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        }
+      ]
+    },
+    {
+      "label": "llama.cpp -ctk/-ctv q8_0",
+      "slot_mib": 2536.75,
+      "ratio_vs_f16": 1.882,
+      "zstd_mib": 2433.19,
+      "zstd_ratio_vs_f16": 1.962,
+      "restore_ms": 1156.4,
+      "verbatim_exact": 10,
+      "total": 10,
+      "matches_raw_exact": 10,
+      "mean_char_similarity": 1.0,
+      "min_cache_n": 33932,
+      "needles": [
+        {
+          "id": "uuid_beacon_01",
+          "kind": "uuid",
+          "depth_pct": 5.0,
+          "expected": "4344a992-02a4-706c-d466-7cff8c489813",
+          "reply": "4344a992-02a4-706c-d466-7cff8c489813",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33932
+        },
+        {
+          "id": "apikey_cobalt_02",
+          "kind": "api_key",
+          "depth_pct": 15.0,
+          "expected": "sk_test_3qGnLGBQZHtiwA8yau75rbtEL8F8",
+          "reply": "sk_test_3qGnLGBQZHtiwA8yau75rbtEL8F8",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "amount_ledger_03",
+          "kind": "amount",
+          "depth_pct": 25.0,
+          "expected": "$14,782.63",
+          "reply": "$14,782.63",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "uuid_kestrel_04",
+          "kind": "uuid",
+          "depth_pct": 35.0,
+          "expected": "f50afac4-2187-a249-2c94-4c3f1e5a4154",
+          "reply": "f50afac4-2187-a249-2c94-4c3f1e5a4154",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "apikey_quartz_05",
+          "kind": "api_key",
+          "depth_pct": 45.0,
+          "expected": "whsec_vkDwsbJpLPmTjXtnxYBqTyZc3x3K",
+          "reply": "whsec_vkDwsbJpLPmTjXtnxYBqTyZc3x3K",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "amount_audit_06",
+          "kind": "amount",
+          "depth_pct": 55.0,
+          "expected": "$93,418.27",
+          "reply": "$93,418.27",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "uuid_veridian_07",
+          "kind": "uuid",
+          "depth_pct": 65.0,
+          "expected": "ce11a513-798f-cfc5-c1f7-02640db7ba53",
+          "reply": "ce11a513-798f-cfc5-c1f7-02640db7ba53",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "apikey_obsidian_08",
+          "kind": "api_key",
+          "depth_pct": 75.0,
+          "expected": "tok_ro_6j9XCzuYT7SWXvSWEVaz8D5DEKWs",
+          "reply": "tok_ro_6j9XCzuYT7SWXvSWEVaz8D5DEKWs",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "amount_escrow_09",
+          "kind": "amount",
+          "depth_pct": 85.0,
+          "expected": "$261,905.49",
+          "reply": "$261,905.49",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "uuid_halcyon_10",
+          "kind": "uuid",
+          "depth_pct": 95.0,
+          "expected": "32e3d2cd-ae9f-333b-92bb-5491daf3f7c1",
+          "reply": "32e3d2cd-ae9f-333b-92bb-5491daf3f7c1",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        }
+      ]
+    },
+    {
+      "label": "llama.cpp -ctk/-ctv q4_0",
+      "slot_mib": 1343.23,
+      "ratio_vs_f16": 3.555,
+      "zstd_mib": 1254.98,
+      "zstd_ratio_vs_f16": 3.805,
+      "restore_ms": 5585.1,
+      "verbatim_exact": 9,
+      "total": 10,
+      "matches_raw_exact": 9,
+      "mean_char_similarity": 0.9086,
+      "min_cache_n": 33932,
+      "needles": [
+        {
+          "id": "uuid_beacon_01",
+          "kind": "uuid",
+          "depth_pct": 5.0,
+          "expected": "4344a992-02a4-706c-d466-7cff8c489813",
+          "reply": "4344a992-02a4-706c-d466-7cff8c489813",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33932
+        },
+        {
+          "id": "apikey_cobalt_02",
+          "kind": "api_key",
+          "depth_pct": 15.0,
+          "expected": "sk_test_3qGnLGBQZHtiwA8yau75rbtEL8F8",
+          "reply": "sk_test_3qGnLGBQZHtiwA8yau75rbtEL8F8",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "amount_ledger_03",
+          "kind": "amount",
+          "depth_pct": 25.0,
+          "expected": "$14,782.63",
+          "reply": "$14,782.63",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "uuid_kestrel_04",
+          "kind": "uuid",
+          "depth_pct": 35.0,
+          "expected": "f50afac4-2187-a249-2c94-4c3f1e5a4154",
+          "reply": "f50afac4-2187-a249-2c94-4c3f1e5a4154",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "apikey_quartz_05",
+          "kind": "api_key",
+          "depth_pct": 45.0,
+          "expected": "whsec_vkDwsbJpLPmTjXtnxYBqTyZc3x3K",
+          "reply": "sk_test_3qGnLGBQZHtiwA8yau75rbtEL8F8",
+          "exact_verbatim": false,
+          "char_similarity": 0.0857,
+          "matches_raw": false,
+          "cache_n": 33935
+        },
+        {
+          "id": "amount_audit_06",
+          "kind": "amount",
+          "depth_pct": 55.0,
+          "expected": "$93,418.27",
+          "reply": "$93,418.27",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "uuid_veridian_07",
+          "kind": "uuid",
+          "depth_pct": 65.0,
+          "expected": "ce11a513-798f-cfc5-c1f7-02640db7ba53",
+          "reply": "ce11a513-798f-cfc5-c1f7-02640db7ba53",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "apikey_obsidian_08",
+          "kind": "api_key",
+          "depth_pct": 75.0,
+          "expected": "tok_ro_6j9XCzuYT7SWXvSWEVaz8D5DEKWs",
+          "reply": "tok_ro_6j9XCzuYT7SWXvSWEVaz8D5DEKWs",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "amount_escrow_09",
+          "kind": "amount",
+          "depth_pct": 85.0,
+          "expected": "$261,905.49",
+          "reply": "$261,905.49",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        },
+        {
+          "id": "uuid_halcyon_10",
+          "kind": "uuid",
+          "depth_pct": 95.0,
+          "expected": "32e3d2cd-ae9f-333b-92bb-5491daf3f7c1",
+          "reply": "32e3d2cd-ae9f-333b-92bb-5491daf3f7c1",
+          "exact_verbatim": true,
+          "char_similarity": 1.0,
+          "matches_raw": true,
+          "cache_n": 33935
+        }
+      ]
+    }
+  ]
+}

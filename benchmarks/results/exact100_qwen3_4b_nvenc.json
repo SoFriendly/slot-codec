@@ -1,0 +1,38 @@
+[
+  {
+    "label": "raw",
+    "exact_match_vs_raw": 100,
+    "exact_value_correct": 75,
+    "total": 100
+  },
+  {
+    "label": "q8-zstd",
+    "exact_match_vs_raw": 90,
+    "exact_value_correct": 75,
+    "total": 100
+  },
+  {
+    "label": "q4-block32-zstd",
+    "exact_match_vs_raw": 0,
+    "exact_value_correct": 27,
+    "total": 100
+  },
+  {
+    "label": "hevc10:85",
+    "exact_match_vs_raw": 0,
+    "exact_value_correct": 0,
+    "total": 100
+  },
+  {
+    "label": "hevc10:75",
+    "exact_match_vs_raw": 0,
+    "exact_value_correct": 0,
+    "total": 100
+  },
+  {
+    "label": "hevc10:65",
+    "exact_match_vs_raw": 0,
+    "exact_value_correct": 0,
+    "total": 100
+  }
+]

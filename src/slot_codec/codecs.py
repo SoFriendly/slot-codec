@@ -1176,9 +1176,10 @@ def _hevc_encode_cmd(width: int, height: int, quality: int, backend: str) -> lis
     if backend == "videotoolbox":
         enc = ["-c:v", "hevc_videotoolbox", "-profile:v", "main10", "-q:v", str(int(quality)), "-allow_sw", "0"]
     elif backend == "nvenc":
-        # Map VideoToolbox quality [0..100] -> NVENC constant quality CQ [51..6] (q65 -> CQ 22)
-        cq = max(6, min(51, round(51.0 - float(quality) * 0.45)))
-        enc = ["-c:v", "hevc_nvenc", "-profile:v", "main10", "-rc", "vbr", "-cq", str(cq), "-b:v", "0", "-preset", "p4"]
+        # Map VideoToolbox quality [0..100] -> NVENC constant QP [51..6] (q65 -> QP 22).
+        # Use constqp rather than vbr/-cq so NVENC never clamps to its default VBR bitrate cap.
+        qp = max(6, min(51, round(51.0 - float(quality) * 0.45)))
+        enc = ["-c:v", "hevc_nvenc", "-profile:v", "main10", "-rc", "constqp", "-qp", str(qp), "-preset", "p4"]
     elif backend == "cpu":
         crf = max(6, min(51, round(51.0 - float(quality) * 0.45)))
         enc = ["-c:v", "libx265", "-profile:v", "main10", "-crf", str(crf), "-preset", "fast"]
