@@ -14,6 +14,8 @@ from .codecs import (
     hevc_nvenc_available,
     hevc_videotoolbox_available,
     inspect_container,
+    last_decode_backend,
+    probe_nvidia_hevc,
     zstd_available,
 )
 from .slot_format import KVBlock, ParsedSlot, format_report, make_synthetic_slot, parse_slot
@@ -35,7 +37,9 @@ __all__ = [
     "hevc_nvenc_available",
     "hevc_videotoolbox_available",
     "inspect_container",
+    "last_decode_backend",
     "make_synthetic_slot",
     "parse_slot",
+    "probe_nvidia_hevc",
     "zstd_available",
 ]

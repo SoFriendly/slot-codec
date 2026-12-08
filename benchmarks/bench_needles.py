@@ -29,7 +29,7 @@ from urllib.parse import urlparse
 
 from bench_ppl import _erase_slot, _fetch_wikitext2_text, _http_json, _restore_slot, _save_slot, _tokenize
 from slot_codec.bench import measure_kv_fidelity
-from slot_codec.codecs import decode_slot_to_file, encode_slot
+from slot_codec.codecs import decode_slot_to_file, encode_slot, inspect_container, last_decode_backend, probe_nvidia_hevc
 from slot_codec.slot_format import parse_slot
 
 
@@ -194,7 +194,18 @@ def main() -> None:
     )
     ap.add_argument("--backend", default="auto", choices=["auto", "videotoolbox", "nvenc", "cpu"])
     ap.add_argument("--out", type=Path, required=True, help="Output JSON results path")
+    ap.add_argument(
+        "--allow-cpu-hevc",
+        action="store_true",
+        help="With --backend nvenc, run even if a real NVENC encode probe fails (results are then not NVENC results)",
+    )
     args = ap.parse_args()
+
+    hw_probe = probe_nvidia_hevc() if args.backend in ("nvenc", "auto") else None
+    if args.backend == "nvenc" and not (hw_probe or {}).get("nvenc_encode_ok") and not args.allow_cpu_hevc:
+        raise SystemExit(f"--backend nvenc requested but a real hevc_nvenc encode failed: {hw_probe}")
+    if hw_probe is not None:
+        print(f"NVENC encode ok={hw_probe['nvenc_encode_ok']} | NVDEC decode ok={hw_probe['nvdec_decode_ok']}", flush=True)
 
     parsed_url = urlparse(args.server)
     host = parsed_url.hostname or "127.0.0.1"
@@ -256,6 +267,7 @@ def main() -> None:
         for spec in args.codecs:
             arm_name = raw_name if spec == "raw" else f"needles_arm_{spec.replace(':', '_')}.bin"
             arm_path = args.slot_dir / arm_name
+            hevc_encode_backend = hevc_decode_backend = None
             if spec == "raw":
                 comp_bytes = raw_size
                 enc_s = dec_s = 0.0
@@ -281,9 +293,16 @@ def main() -> None:
                 encoded = encode_slot(codec, orig_mm, parsed=parsed, hevc_quality=q, backend=args.backend)
                 enc_s = time.perf_counter() - t_enc
                 comp_bytes = len(encoded)
+                if codec == "hevc10":
+                    hevc_encode_backend = inspect_container(encoded).get("backend")
                 t_dec = time.perf_counter()
                 decode_slot_to_file(codec, encoded, arm_path, backend=args.backend)
                 dec_s = time.perf_counter() - t_dec
+                if codec == "hevc10":
+                    hevc_decode_backend = last_decode_backend()
+                    if hevc_decode_backend == "nvenc" and hw_probe is not None and not hw_probe["nvdec_decode_ok"]:
+                        # ffmpeg -hwaccel cuda quietly decodes on CPU when NVDEC can't load.
+                        hevc_decode_backend = "cpu (ffmpeg software fallback; NVDEC probe failed)"
                 del encoded
                 gc.collect()
                 with arm_path.open("rb") as afh, mmap.mmap(afh.fileno(), 0, access=mmap.ACCESS_READ) as amm:
@@ -297,6 +316,13 @@ def main() -> None:
                 for item in needles:
                     ans = _ask_chat(host, port, base_messages + [{"role": "user", "content": item["question"]}])
                     min_cache_n = min(min_cache_n, ans["cache_n"])
+                    if ans["cache_n"] < parsed.n_tokens - 256:
+                        # The haystack must come from the restored KV, not a fresh text prefill,
+                        # or the codec isn't being tested at all.
+                        raise RuntimeError(
+                            f"{spec}: slot restore not reused (cache_n={ans['cache_n']}, "
+                            f"slot tokens={parsed.n_tokens}); answer would come from re-prefilled text"
+                        )
                     exact_ok, char_sim = _grade_verbatim(item["value"], ans["reply"])
                     if spec == "raw":
                         raw_replies[item["id"]] = ans["reply"]
@@ -328,6 +354,8 @@ def main() -> None:
                 "ratio": round(raw_size / comp_bytes, 3) if comp_bytes else None,
                 "encode_s": round(enc_s, 2),
                 "decode_s": round(dec_s, 2),
+                "hevc_encode_backend": hevc_encode_backend,
+                "hevc_decode_backend": hevc_decode_backend,
                 "restore_ms": round(restore_ms, 1),
                 "rmse": round(fidelity["rmse"], 5),
                 "cosine": round(fidelity["mean_cosine"], 6),
@@ -356,6 +384,8 @@ def main() -> None:
                 "haystack_tokens_actual": parsed.n_tokens,
                 "raw_slot_bytes": raw_size,
                 "f16_kv_bytes": parsed.f16_kv_bytes,
+                "backend_requested": args.backend,
+                "hw_probe": hw_probe,
                 "results": results,
             },
             indent=2,

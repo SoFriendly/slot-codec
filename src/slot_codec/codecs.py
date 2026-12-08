@@ -25,6 +25,7 @@ import shutil
 import struct
 import subprocess
 import threading
+import warnings
 import zlib
 from pathlib import Path
 
@@ -32,6 +33,8 @@ import numpy as np
 
 from .slot_format import KVBlock, ParsedSlot, parse_slot
 from .vt_native import native_videotoolbox_available, vt_decode_y10, vt_encode_y10
+
+_LAST_DECODE: dict[str, str | None] = {"backend": None}
 
 CONTAINER_MAGIC = b"CTXV01\x00\x00"  # ctxvid KV-slot container v1
 
@@ -90,6 +93,66 @@ def available_backends() -> dict[str, bool]:
         "libx265": b"libx265" in encs,
         "zstd": zstd_available(),
     }
+
+
+def probe_nvidia_hevc(timeout: float = 60.0) -> dict:
+    """Prove NVENC encode and NVDEC decode actually work, not just that ffmpeg was built with them.
+
+    ``available_backends()`` only checks that ffmpeg lists ``hevc_nvenc``. A Linux/CUDA image can
+    list it and still be missing ``libnvidia-encode.so`` or ``libnvcuvid.so`` at run time. This runs
+    a short 10-bit Main10 encode through ``hevc_nvenc`` and decodes it with ``hevc_cuvid``, which
+    fails outright instead of quietly using a software decoder the way ``-hwaccel cuda`` does.
+    """
+    out: dict = {
+        "ffmpeg": shutil.which("ffmpeg"),
+        "ffmpeg_lists_hevc_nvenc": False,
+        "nvenc_encode_ok": False,
+        "nvdec_decode_ok": False,
+        "nvenc_error": None,
+        "nvdec_error": None,
+    }
+    if out["ffmpeg"] is None:
+        out["nvenc_error"] = out["nvdec_error"] = "ffmpeg not found"
+        return out
+    out["ffmpeg_lists_hevc_nvenc"] = hevc_nvenc_available()
+    ver = subprocess.run(["ffmpeg", "-hide_banner", "-version"], capture_output=True, check=False)
+    out["ffmpeg_version"] = ver.stdout.decode("utf-8", "ignore").splitlines()[0] if ver.stdout else None
+
+    src = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=size=256x256:rate=30",
+           "-frames:v", "8", "-pix_fmt", "p010le"]
+    try:
+        enc = subprocess.run(
+            [*src, "-c:v", "hevc_nvenc", "-profile:v", "main10", "-rc", "constqp", "-qp", "22", "-f", "hevc", "pipe:1"],
+            capture_output=True, timeout=timeout, check=False,
+        )
+        out["nvenc_encode_ok"] = enc.returncode == 0 and len(enc.stdout) > 0
+        if not out["nvenc_encode_ok"]:
+            out["nvenc_error"] = enc.stderr.decode("utf-8", "ignore").strip()[-400:] or f"rc={enc.returncode}"
+        bitstream = enc.stdout if out["nvenc_encode_ok"] else b""
+    except subprocess.TimeoutExpired:
+        out["nvenc_error"] = "timeout"
+        bitstream = b""
+
+    if not bitstream:
+        # Still check NVDEC with a CPU-encoded clip so the two failures are reported separately.
+        cpu = subprocess.run([*src, "-c:v", "libx265", "-profile:v", "main10", "-f", "hevc", "pipe:1"],
+                             capture_output=True, timeout=timeout, check=False)
+        bitstream = cpu.stdout if cpu.returncode == 0 else b""
+    if not bitstream:
+        out["nvdec_error"] = "no HEVC test clip available to decode"
+        return out
+    try:
+        dec = subprocess.run(
+            ["ffmpeg", "-hide_banner", "-loglevel", "error", "-c:v", "hevc_cuvid", "-f", "hevc", "-i", "pipe:0",
+             "-f", "null", "-"],
+            input=bitstream, capture_output=True, timeout=timeout, check=False,
+        )
+        out["nvdec_decode_ok"] = dec.returncode == 0
+        if not out["nvdec_decode_ok"]:
+            out["nvdec_error"] = dec.stderr.decode("utf-8", "ignore").strip()[-400:] or f"rc={dec.returncode}"
+    except subprocess.TimeoutExpired:
+        out["nvdec_error"] = "timeout"
+    return out
 
 
 def detect_hevc_backend(preferred: str = "auto") -> str:
@@ -1641,6 +1704,7 @@ def decode_hevc10(blob: bytes, *, backend: str = "auto", out_path: Path | None =
             if mm_file is not None:
                 mm_file.close()
 
+        _LAST_DECODE["backend"] = "videotoolbox_native"
         if out_path is not None:
             return b""
         assert out_buf is not None
@@ -1743,8 +1807,17 @@ def decode_hevc10(blob: bytes, *, backend: str = "auto", out_path: Path | None =
 
     if (rc != 0 or read_exc is not None) and resolved_backend == "nvenc":
         # Some Linux/Colab containers ship libnvidia-encode (NVENC) without libnvcuvid (NVDEC).
-        # Fall back cleanly to CPU HEVC decode so NVENC-encoded archives still decode everywhere.
-        return decode_hevc10(blob, backend="cpu", out_path=out_path)
+        # Fall back cleanly to CPU HEVC decode so NVENC-encoded archives still decode everywhere,
+        # but say so: benchmark decode timings must not be labelled as NVDEC when they were CPU.
+        warnings.warn(
+            "hevc10 NVDEC decode failed; falling back to CPU decode. "
+            + stderr_bytes.decode("utf-8", "ignore")[:200],
+            RuntimeWarning,
+            stacklevel=2,
+        )
+        result = decode_hevc10(blob, backend="cpu", out_path=out_path)
+        _LAST_DECODE["backend"] = "cpu (fallback from nvenc)"
+        return result
     if rc != 0:
         raise RuntimeError(f"hevc10 ({resolved_backend}) decode failed: {stderr_bytes.decode('utf-8', 'ignore')[:400]}")
     if read_exc is not None:
@@ -1752,10 +1825,21 @@ def decode_hevc10(blob: bytes, *, backend: str = "auto", out_path: Path | None =
     if write_exc:
         raise write_exc[0]
 
+    _LAST_DECODE["backend"] = resolved_backend
     if out_path is not None:
         return b""
     assert out_buf is not None
     return bytes(out_buf)
+
+
+def last_decode_backend() -> str | None:
+    """Backend the most recent ``decode_hevc10`` call actually used in this process.
+
+    ``"cpu (fallback from nvenc)"`` means the NVDEC path failed and the frames were decoded on CPU.
+    Note that ffmpeg's ``-hwaccel cuda`` can also fall back to software silently with exit code 0;
+    use ``probe_nvidia_hevc()['nvdec_decode_ok']`` to know whether NVDEC is usable at all.
+    """
+    return _LAST_DECODE["backend"]
 
 
 def decode_slot_to_file(codec: str, encoded: bytes, out_path: Path, *, backend: str = "auto") -> None:
