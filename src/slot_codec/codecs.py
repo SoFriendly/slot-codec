@@ -25,17 +25,25 @@ import shutil
 import struct
 import subprocess
 import threading
+import zlib
 from pathlib import Path
 
 import numpy as np
 
 from .slot_format import KVBlock, ParsedSlot, parse_slot
+from .vt_native import native_videotoolbox_available, vt_decode_y10, vt_encode_y10
 
 CONTAINER_MAGIC = b"CTXV01\x00\x00"  # ctxvid KV-slot container v1
 
-# Safe 10-bit luma range inside VideoToolbox / NVENC (avoids limited-range 0/1023 clipping)
+# Legacy limited-range 10-bit luma mapping (kept for decoding older containers)
 LUMA10_CENTER = 502.0
 LUMA10_HALF = 438.0  # maps [-1, 1] -> [64, 940]
+# Full-range 10-bit luma mapping (+15% quantization precision across [0..1023])
+LUMA10_FULL_CENTER = 511.5
+LUMA10_FULL_HALF = 511.5
+
+_NORM_LUT_LIMITED = ((np.arange(1024, dtype=np.float32) - LUMA10_CENTER) / LUMA10_HALF).astype(np.float32)
+_NORM_LUT_FULL = ((np.arange(1024, dtype=np.float32) - LUMA10_FULL_CENTER) / LUMA10_FULL_HALF).astype(np.float32)
 
 # Empirically validated compression presets (M4 Pro: Qwen3-4B dense + Qwen4-35B hybrid)
 PRESETS: dict[str, tuple[str, int | None, str]] = {
@@ -65,7 +73,7 @@ def _ffmpeg_encoders() -> bytes:
 
 
 def hevc_videotoolbox_available() -> bool:
-    return b"hevc_videotoolbox" in _ffmpeg_encoders()
+    return native_videotoolbox_available() or (b"hevc_videotoolbox" in _ffmpeg_encoders())
 
 
 def hevc_nvenc_available() -> bool:
@@ -74,8 +82,10 @@ def hevc_nvenc_available() -> bool:
 
 def available_backends() -> dict[str, bool]:
     encs = _ffmpeg_encoders()
+    vt_native = native_videotoolbox_available()
     return {
-        "videotoolbox": b"hevc_videotoolbox" in encs,
+        "videotoolbox": vt_native or (b"hevc_videotoolbox" in encs),
+        "videotoolbox_native": vt_native,
         "nvenc": b"hevc_nvenc" in encs,
         "libx265": b"libx265" in encs,
         "zstd": zstd_available(),
@@ -142,7 +152,12 @@ def _zstd_decompress(data: bytes) -> bytes:
 
 
 def _pack_container(header: dict, payload_a: bytes, payload_b: bytes = b"") -> bytes:
-    hdr_bytes = json.dumps(header, separators=(",", ":")).encode("utf-8")
+    crc = zlib.crc32(payload_a)
+    if payload_b:
+        crc = zlib.crc32(payload_b, crc)
+    hdr_with_crc = dict(header)
+    hdr_with_crc["crc32"] = crc & 0xFFFFFFFF
+    hdr_bytes = json.dumps(hdr_with_crc, separators=(",", ":")).encode("utf-8")
     return (
         CONTAINER_MAGIC
         + struct.pack("<IQQ", len(hdr_bytes), len(payload_a), len(payload_b))
@@ -162,6 +177,13 @@ def _unpack_container(blob: bytes) -> tuple[dict, bytes, bytes]:
     payload_a = blob[pos : pos + len_a]
     pos += len_a
     payload_b = blob[pos : pos + len_b]
+    expected_crc = header.get("crc32")
+    if expected_crc is not None:
+        actual_crc = zlib.crc32(payload_a)
+        if payload_b:
+            actual_crc = zlib.crc32(payload_b, actual_crc)
+        if (actual_crc & 0xFFFFFFFF) != int(expected_crc):
+            raise ValueError("Slot container CRC32 mismatch (corrupt or truncated archive)")
     return header, payload_a, payload_b
 
 
@@ -978,8 +1000,17 @@ def decode_progressive(blob: bytes, *, precision: str = "f16") -> bytes:
 # ------------------------------------------------------------------ q4-block32-zstd (GGML Q4_0 offline baseline)
 
 
-def encode_q4_block32_zstd(blob: bytes, parsed: ParsedSlot | None = None, *, zstd_level: int = 3) -> bytes:
-    """Offline GGML-style block-32 symmetric 4-bit quantization (Q4_0 math) + zstd."""
+def encode_q4_block32_zstd(
+    blob: bytes,
+    parsed: ParsedSlot | None = None,
+    *,
+    zstd_level: int = 3,
+    compress_nibbles: bool = True,
+) -> bytes:
+    """Offline GGML-style block-32 symmetric 4-bit quantization (Q4_0 math) + zstd.
+
+    Set `compress_nibbles=False` for faster restore when skipping zstd on packed 4-bit nibbles.
+    """
     parsed = parsed or parse_slot(blob)
     blocks = parsed.f16_kv_blocks
     if not blocks:
@@ -1021,9 +1052,10 @@ def encode_q4_block32_zstd(blob: bytes, parsed: ParsedSlot | None = None, *, zst
     scales_raw = b"".join(scales_parts)
     packed_raw = b"".join(packed_parts)
     comp_shell = _zstd_compress(struct.pack("<Q", len(shell_raw)) + shell_raw + scales_raw, level=zstd_level)
-    comp_kv = _zstd_compress(packed_raw, level=zstd_level)
+    comp_kv = _zstd_compress(packed_raw, level=zstd_level) if compress_nibbles else packed_raw
     header = {
         "codec": "q4-block32-zstd",
+        "kv_raw": not compress_nibbles,
         "total_bytes": parsed.total_bytes,
         "spans": spans,
         "blocks": block_meta,
@@ -1046,7 +1078,7 @@ def decode_q4_block32_zstd(blob: bytes, *, out_path: Path | None = None) -> byte
     shell_len = struct.unpack_from("<Q", lossless_raw, 0)[0]
     shell_raw = lossless_raw[8 : 8 + shell_len]
     scales_buf = memoryview(lossless_raw)[8 + shell_len :]
-    packed_buf = memoryview(_zstd_decompress(comp_kv))
+    packed_buf = memoryview(comp_kv) if header.get("kv_raw", False) else memoryview(_zstd_decompress(comp_kv))
 
     mm_file = mm_obj = out_buf = None
     if out_path is not None:
@@ -1097,8 +1129,18 @@ def decode_q4_block32_zstd(blob: bytes, *, out_path: Path | None = None) -> byte
 # ------------------------------------------------------------------ hevc10 (Apple Media Engine)
 
 
-def _pad16(n: int, minimum: int = 64) -> int:
-    return max(minimum, ((n + 15) // 16) * 16)
+def _pad64(n: int, minimum: int = 64) -> int:
+    return max(minimum, ((n + 63) // 64) * 64)
+
+
+def _choose_hevc_frame_dims(max_cols: int, max_rows: int, frame_h: int = 512) -> tuple[int, int]:
+    """Choose 64x64 HEVC CTU-aligned frame dimensions inside Apple Silicon's ~0.65 MPix sweet spot."""
+    width = _pad64(max_cols, minimum=64)
+    # Keep width * height <= 655,360 (512x1280 / 1024x640 / 2048x320) to avoid the 3.3x
+    # hardware decoder throughput cliff on oversized single frames.
+    sweet_h = max(64, (655360 // width // 64) * 64)
+    height = _pad64(min(frame_h, sweet_h, max_rows), minimum=64)
+    return width, height
 
 
 def _pack_blocks_to_p010_frames(
@@ -1106,10 +1148,8 @@ def _pack_blocks_to_p010_frames(
 ) -> tuple[int, int, list[dict], bytes, bytes]:
     """Normalize f16 KV blocks per channel and pack strictly into 10-bit Y-plane p010le frames."""
     max_cols = max(b.cols_f16 for b in blocks)
-    width = _pad16(max_cols, minimum=64)
-    # Choose a frame height divisible by 16 (and >=64) that minimizes vertical waste on small tensors
     max_rows = max(b.rows for b in blocks)
-    height = _pad16(min(frame_h, max_rows), minimum=64)
+    width, height = _choose_hevc_frame_dims(max_cols, max_rows, frame_h=frame_h)
 
     # Neutral UV plane for p010le: (height // 2) x width uint16 all set to 512 << 6 (0x8000)
     neutral_uv = np.full((height // 2, width), 512 << 6, dtype="<u2").tobytes()
@@ -1166,6 +1206,8 @@ def _hevc_encode_cmd(width: int, height: int, quality: int, backend: str) -> lis
         "rawvideo",
         "-pix_fmt",
         "p010le",
+        "-color_range",
+        "pc",
         "-s",
         f"{width}x{height}",
         "-r",
@@ -1174,15 +1216,56 @@ def _hevc_encode_cmd(width: int, height: int, quality: int, backend: str) -> lis
         "pipe:0",
     ]
     if backend == "videotoolbox":
-        enc = ["-c:v", "hevc_videotoolbox", "-profile:v", "main10", "-q:v", str(int(quality)), "-allow_sw", "0"]
+        enc = [
+            "-c:v",
+            "hevc_videotoolbox",
+            "-profile:v",
+            "main10",
+            "-bf",
+            "0",
+            "-color_range",
+            "pc",
+            "-q:v",
+            str(int(quality)),
+            "-allow_sw",
+            "0",
+        ]
     elif backend == "nvenc":
         # Map VideoToolbox quality [0..100] -> NVENC constant QP [51..6] (q65 -> QP 22).
         # Use constqp rather than vbr/-cq so NVENC never clamps to its default VBR bitrate cap.
         qp = max(6, min(51, round(51.0 - float(quality) * 0.45)))
-        enc = ["-c:v", "hevc_nvenc", "-profile:v", "main10", "-rc", "constqp", "-qp", str(qp), "-preset", "p4"]
+        enc = [
+            "-c:v",
+            "hevc_nvenc",
+            "-profile:v",
+            "main10",
+            "-bf",
+            "0",
+            "-color_range",
+            "pc",
+            "-rc",
+            "constqp",
+            "-qp",
+            str(qp),
+            "-preset",
+            "p4",
+        ]
     elif backend == "cpu":
         crf = max(6, min(51, round(51.0 - float(quality) * 0.45)))
-        enc = ["-c:v", "libx265", "-profile:v", "main10", "-crf", str(crf), "-preset", "fast"]
+        enc = [
+            "-c:v",
+            "libx265",
+            "-profile:v",
+            "main10",
+            "-bf",
+            "0",
+            "-color_range",
+            "pc",
+            "-crf",
+            str(crf),
+            "-preset",
+            "fast",
+        ]
     else:
         raise ValueError(f"Unsupported HEVC backend: {backend!r}")
     return [*base, *enc, "-f", "hevc", "pipe:1"]
@@ -1209,12 +1292,13 @@ def encode_hevc10(
     zstd_level: int = 3,
     backend: str = "auto",
     save_video_path: Path | None = None,
+    use_native: bool = True,
 ) -> bytes:
     """Encode f16 KV blocks as 10-bit monochrome HEVC frames on hardware Media Engine / NVENC.
 
-    Preserves the first `sink_tokens` (BOS / attention sinks) bit-exact in F16 and normalizes
-    each 512-token tile with its own per-channel absmax scale so outlier spikes do not crush
-    the 10-bit luma dynamic range of the remaining sequence.
+    Preserves the first `sink_tokens` (BOS / attention sinks) bit-exact in F16, uses full-range
+    10-bit luma ([0..1023]), aligns frames to 64x64 HEVC CTUs inside Apple Silicon's 0.65 MPix
+    sweet spot, and uses the native macOS VideoToolbox library when available (zero ffmpeg/pipes).
     """
     parsed = parsed or parse_slot(blob)
     blocks = parsed.f16_kv_blocks
@@ -1225,100 +1309,169 @@ def encode_hevc10(
     spans, shell_raw = _extract_lossless_shell(blob, parsed)
 
     max_cols = max(b.cols_f16 for b in blocks)
-    width = _pad16(max_cols, minimum=64)
     max_rows = max(b.rows for b in blocks)
-    height = _pad16(min(frame_h, max_rows), minimum=64)
-    neutral_uv = np.full((height // 2, width), 512 << 6, dtype="<u2").tobytes()
-
-    cmd = _hevc_encode_cmd(width, height, quality, resolved_backend)
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    assert proc.stdin is not None and proc.stdout is not None and proc.stderr is not None
+    width, height = _choose_hevc_frame_dims(max_cols, max_rows, frame_h=frame_h)
 
     scales_parts: list[bytes] = []
     sink_parts: list[bytes] = []
     block_meta: list[dict] = []
     frame_cursor = 0
-    write_exc: list[BaseException] = []
+    used_native_vt = False
 
-    def _feed_frames() -> None:
-        nonlocal frame_cursor
-        try:
-            for blk in blocks:
-                raw_f16 = blk.as_f16_array(blob)
-                rows, cols = raw_f16.shape
-                sink_r = sink_tokens if (sink_tokens > 0 and not blk.transposed and rows > sink_tokens) else 0
-                if sink_r > 0:
-                    sink_parts.append(raw_f16[:sink_r, :].tobytes())
-                    body = raw_f16[sink_r:, :].astype(np.float32)
-                else:
-                    body = raw_f16.astype(np.float32)
+    if resolved_backend == "videotoolbox" and use_native and native_videotoolbox_available():
+        # Fast native macOS VideoToolbox path: build (N, H, W) uint16 [0..1023] directly in RAM,
+        # force IDR keyframes at every KV-block boundary (preventing cross-layer P-frame drift),
+        # and encode across 2 hardware Media Engine threads with zero ffmpeg/pipe/UV overhead.
+        total_frames_est = 0
+        for blk in blocks:
+            sink_r = sink_tokens if (sink_tokens > 0 and not blk.transposed and blk.rows > sink_tokens) else 0
+            total_frames_est += max(1, math.ceil((blk.rows - sink_r) / height))
 
-                body_rows = body.shape[0]
-                n_frames = max(1, math.ceil(body_rows / height))
+        y_stack = np.full((total_frames_est, height, width), int(round(LUMA10_FULL_CENTER)), dtype="<u2")
+        kf_flags = np.zeros(total_frames_est, dtype=np.uint8)
 
-                if not per_tile_scales:
-                    chan_max = np.max(np.abs(body), axis=0)
+        for blk in blocks:
+            raw_f16 = blk.as_f16_array(blob)
+            rows, cols = raw_f16.shape
+            sink_r = sink_tokens if (sink_tokens > 0 and not blk.transposed and rows > sink_tokens) else 0
+            if sink_r > 0:
+                sink_parts.append(raw_f16[:sink_r, :].tobytes())
+                body = raw_f16[sink_r:, :].astype(np.float32)
+            else:
+                body = raw_f16.astype(np.float32)
+
+            body_rows = body.shape[0]
+            n_frames = max(1, math.ceil(body_rows / height))
+            kf_flags[frame_cursor] = 1
+
+            if not per_tile_scales:
+                chan_max = np.max(np.abs(body), axis=0)
+                scales = np.where(chan_max > 0, chan_max, 1.0).astype("<f2")
+                inv_scale = np.where(chan_max > 0, 1.0 / scales.astype(np.float32), 0.0)
+                norm = np.clip(body * inv_scale[None, :], -1.0, 1.0)
+                y10 = np.clip(np.rint(norm * LUMA10_FULL_HALF + LUMA10_FULL_CENTER), 0, 1023).astype("<u2")
+                scales_parts.append(scales.tobytes())
+                for f_idx in range(n_frames):
+                    r0 = f_idx * height
+                    r1 = min(body_rows, r0 + height)
+                    y_stack[frame_cursor + f_idx, : r1 - r0, :cols] = y10[r0:r1, :]
+            else:
+                for f_idx in range(n_frames):
+                    r0 = f_idx * height
+                    r1 = min(body_rows, r0 + height)
+                    tile = body[r0:r1, :]
+                    chan_max = np.max(np.abs(tile), axis=0)
                     scales = np.where(chan_max > 0, chan_max, 1.0).astype("<f2")
                     inv_scale = np.where(chan_max > 0, 1.0 / scales.astype(np.float32), 0.0)
-                    norm = np.clip(body * inv_scale[None, :], -1.0, 1.0)
-                    y10 = np.clip(np.rint(norm * LUMA10_HALF + LUMA10_CENTER), 0, 1023).astype(np.uint16)
-                    y_p010 = (y10 << 6).astype("<u2")
+                    norm = np.clip(tile * inv_scale[None, :], -1.0, 1.0)
+                    y10 = np.clip(np.rint(norm * LUMA10_FULL_HALF + LUMA10_FULL_CENTER), 0, 1023).astype("<u2")
+                    y_stack[frame_cursor + f_idx, : r1 - r0, :cols] = y10
                     scales_parts.append(scales.tobytes())
-                    for f_idx in range(n_frames):
-                        r0 = f_idx * height
-                        r1 = min(body_rows, r0 + height)
-                        y_frame = np.full((height, width), int(LUMA10_CENTER) << 6, dtype="<u2")
-                        y_frame[: r1 - r0, :cols] = y_p010[r0:r1, :]
-                        proc.stdin.write(y_frame.tobytes())
-                        proc.stdin.write(neutral_uv)
-                else:
-                    for f_idx in range(n_frames):
-                        r0 = f_idx * height
-                        r1 = min(body_rows, r0 + height)
-                        tile = body[r0:r1, :]
-                        chan_max = np.max(np.abs(tile), axis=0)
+
+            block_meta.append(
+                {
+                    "offset": blk.byte_offset,
+                    "length": blk.byte_length,
+                    "rows": rows,
+                    "cols": cols,
+                    "sink_rows": sink_r,
+                    "frame_start": frame_cursor,
+                    "n_frames": n_frames,
+                }
+            )
+            frame_cursor += n_frames
+
+        hevc_stream = vt_encode_y10(y_stack, quality=quality, keyframe_flags=kf_flags)
+        used_native_vt = True
+    else:
+        neutral_uv = np.full((height // 2, width), 512 << 6, dtype="<u2").tobytes()
+        cmd = _hevc_encode_cmd(width, height, quality, resolved_backend)
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        assert proc.stdin is not None and proc.stdout is not None and proc.stderr is not None
+        write_exc: list[BaseException] = []
+
+        def _feed_frames() -> None:
+            nonlocal frame_cursor
+            try:
+                for blk in blocks:
+                    raw_f16 = blk.as_f16_array(blob)
+                    rows, cols = raw_f16.shape
+                    sink_r = sink_tokens if (sink_tokens > 0 and not blk.transposed and rows > sink_tokens) else 0
+                    if sink_r > 0:
+                        sink_parts.append(raw_f16[:sink_r, :].tobytes())
+                        body = raw_f16[sink_r:, :].astype(np.float32)
+                    else:
+                        body = raw_f16.astype(np.float32)
+
+                    body_rows = body.shape[0]
+                    n_frames = max(1, math.ceil(body_rows / height))
+
+                    if not per_tile_scales:
+                        chan_max = np.max(np.abs(body), axis=0)
                         scales = np.where(chan_max > 0, chan_max, 1.0).astype("<f2")
                         inv_scale = np.where(chan_max > 0, 1.0 / scales.astype(np.float32), 0.0)
-                        norm = np.clip(tile * inv_scale[None, :], -1.0, 1.0)
-                        y10 = np.clip(np.rint(norm * LUMA10_HALF + LUMA10_CENTER), 0, 1023).astype(np.uint16)
-                        y_frame = np.full((height, width), int(LUMA10_CENTER) << 6, dtype="<u2")
-                        y_frame[: r1 - r0, :cols] = (y10 << 6).astype("<u2")
-                        proc.stdin.write(y_frame.tobytes())
-                        proc.stdin.write(neutral_uv)
+                        norm = np.clip(body * inv_scale[None, :], -1.0, 1.0)
+                        y10 = np.clip(np.rint(norm * LUMA10_FULL_HALF + LUMA10_FULL_CENTER), 0, 1023).astype(np.uint16)
+                        y_p010 = (y10 << 6).astype("<u2")
                         scales_parts.append(scales.tobytes())
+                        for f_idx in range(n_frames):
+                            r0 = f_idx * height
+                            r1 = min(body_rows, r0 + height)
+                            y_frame = np.full((height, width), int(round(LUMA10_FULL_CENTER)) << 6, dtype="<u2")
+                            y_frame[: r1 - r0, :cols] = y_p010[r0:r1, :]
+                            proc.stdin.write(y_frame.tobytes())
+                            proc.stdin.write(neutral_uv)
+                    else:
+                        for f_idx in range(n_frames):
+                            r0 = f_idx * height
+                            r1 = min(body_rows, r0 + height)
+                            tile = body[r0:r1, :]
+                            chan_max = np.max(np.abs(tile), axis=0)
+                            scales = np.where(chan_max > 0, chan_max, 1.0).astype("<f2")
+                            inv_scale = np.where(chan_max > 0, 1.0 / scales.astype(np.float32), 0.0)
+                            norm = np.clip(tile * inv_scale[None, :], -1.0, 1.0)
+                            y10 = np.clip(np.rint(norm * LUMA10_FULL_HALF + LUMA10_FULL_CENTER), 0, 1023).astype(np.uint16)
+                            y_frame = np.full((height, width), int(round(LUMA10_FULL_CENTER)) << 6, dtype="<u2")
+                            y_frame[: r1 - r0, :cols] = (y10 << 6).astype("<u2")
+                            proc.stdin.write(y_frame.tobytes())
+                            proc.stdin.write(neutral_uv)
+                            scales_parts.append(scales.tobytes())
 
-                block_meta.append(
-                    {
-                        "offset": blk.byte_offset,
-                        "length": blk.byte_length,
-                        "rows": rows,
-                        "cols": cols,
-                        "sink_rows": sink_r,
-                        "frame_start": frame_cursor,
-                        "n_frames": n_frames,
-                    }
-                )
-                frame_cursor += n_frames
-        except BaseException as exc:
-            write_exc.append(exc)
-        finally:
-            try:
-                proc.stdin.close()
-            except Exception:
-                pass
+                    block_meta.append(
+                        {
+                            "offset": blk.byte_offset,
+                            "length": blk.byte_length,
+                            "rows": rows,
+                            "cols": cols,
+                            "sink_rows": sink_r,
+                            "frame_start": frame_cursor,
+                            "n_frames": n_frames,
+                        }
+                    )
+                    frame_cursor += n_frames
+            except BaseException as exc:
+                write_exc.append(exc)
+            finally:
+                try:
+                    proc.stdin.close()
+                except Exception:
+                    pass
 
-    feeder = threading.Thread(target=_feed_frames, daemon=True)
-    feeder.start()
-    hevc_stream = proc.stdout.read()
-    stderr_bytes = proc.stderr.read()
-    proc.stdout.close()
-    proc.stderr.close()
-    feeder.join()
-    rc = proc.wait()
-    if rc != 0:
-        raise RuntimeError(f"hevc10 ({resolved_backend}) encode failed: {stderr_bytes.decode('utf-8', 'ignore')[:400]}")
-    if write_exc:
-        raise write_exc[0]
+        feeder = threading.Thread(target=_feed_frames, daemon=True)
+        feeder.start()
+        hevc_stream = proc.stdout.read()
+        stderr_bytes = proc.stderr.read()
+        proc.stdout.close()
+        proc.stderr.close()
+        feeder.join()
+        rc = proc.wait()
+        if rc != 0:
+            raise RuntimeError(
+                f"hevc10 ({resolved_backend}) encode failed: {stderr_bytes.decode('utf-8', 'ignore')[:400]}"
+            )
+        if write_exc:
+            raise write_exc[0]
+
     scales_raw = b"".join(scales_parts)
     sink_raw = b"".join(sink_parts)
 
@@ -1354,6 +1507,9 @@ def encode_hevc10(
     header = {
         "codec": "hevc10",
         "backend": resolved_backend,
+        "vt_native": used_native_vt,
+        "no_bframes": True,
+        "luma_range": "full",
         "quality": quality,
         "scale_mode": "per_tile" if per_tile_scales else "global",
         "sink_tokens": sink_tokens,
@@ -1430,6 +1586,66 @@ def decode_hevc10(blob: bytes, *, backend: str = "auto", out_path: Path | None =
 
     width = header["width"]
     height = header["height"]
+    norm_lut = _NORM_LUT_FULL if header.get("luma_range") == "full" else _NORM_LUT_LIMITED
+
+    # Fast native macOS VideoToolbox decode path (4-thread Media Engine, zero ffmpeg/pipes/UV).
+    if resolved_backend == "videotoolbox" and header.get("no_bframes", False) and native_videotoolbox_available():
+        try:
+            y_all = vt_decode_y10(
+                hevc_stream,
+                expected_frames=header["total_frames"],
+                width=width,
+                height=height,
+            )
+            s_pos = 0
+            sink_pos = 0
+            f_cursor = 0
+            for meta in header["blocks"]:
+                rows = meta["rows"]
+                cols = meta["cols"]
+                sink_r = meta.get("sink_rows", 0)
+                body_rows = rows - sink_r
+                blk_out = np.frombuffer(
+                    out_view[meta["offset"] : meta["offset"] + meta["length"]], dtype="<f2"
+                ).reshape(rows, cols)
+
+                if sink_r > 0:
+                    sink_bytes = sink_r * cols * 2
+                    blk_out[:sink_r, :] = np.frombuffer(
+                        sink_buf[sink_pos : sink_pos + sink_bytes], dtype="<f2"
+                    ).reshape(sink_r, cols)
+                    sink_pos += sink_bytes
+
+                global_scales = None
+                if scale_mode != "per_tile":
+                    global_scales = np.frombuffer(scales_buf[s_pos : s_pos + cols * 2], dtype="<f2").astype(np.float32)
+                    s_pos += cols * 2
+
+                for f_rel in range(meta["n_frames"]):
+                    if scale_mode == "per_tile":
+                        scales = np.frombuffer(scales_buf[s_pos : s_pos + cols * 2], dtype="<f2").astype(np.float32)
+                        s_pos += cols * 2
+                    else:
+                        scales = global_scales
+                    r0 = f_rel * height
+                    r1 = min(body_rows, r0 + height)
+                    y10 = y_all[f_cursor, : r1 - r0, :cols]
+                    f_cursor += 1
+                    blk_out[sink_r + r0 : sink_r + r1, :] = (norm_lut[y10] * scales[None, :]).astype("<f2")
+                del blk_out
+        finally:
+            out_view.release()
+            if mm_obj is not None:
+                mm_obj.flush()
+                mm_obj.close()
+            if mm_file is not None:
+                mm_file.close()
+
+        if out_path is not None:
+            return b""
+        assert out_buf is not None
+        return bytes(out_buf)
+
     y_bytes = width * height * 2
     uv_bytes = width * (height // 2) * 2
     frame_stride = y_bytes + uv_bytes
@@ -1502,9 +1718,8 @@ def decode_hevc10(blob: bytes, *, backend: str = "auto", out_path: Path | None =
                 y_plane = np.frombuffer(frame_raw, dtype="<u2", count=width * height).reshape(height, width)
                 r0 = f_rel * height
                 r1 = min(body_rows, r0 + height)
-                y10 = (y_plane[: r1 - r0, :cols] >> 6).astype(np.float32)
-                norm = (y10 - LUMA10_CENTER) / LUMA10_HALF
-                blk_out[sink_r + r0 : sink_r + r1, :] = (norm * scales[None, :]).astype("<f2")
+                y10 = y_plane[: r1 - r0, :cols] >> 6
+                blk_out[sink_r + r0 : sink_r + r1, :] = (norm_lut[y10] * scales[None, :]).astype("<f2")
             del blk_out
     except RuntimeError as exc:
         read_exc = exc

@@ -19,20 +19,20 @@
   },
   {
     "label": "hevc10:85",
-    "exact_match_vs_raw": 0,
-    "exact_value_correct": 0,
+    "exact_match_vs_raw": 64,
+    "exact_value_correct": 74,
     "total": 100
   },
   {
     "label": "hevc10:75",
-    "exact_match_vs_raw": 0,
-    "exact_value_correct": 0,
+    "exact_match_vs_raw": 50,
+    "exact_value_correct": 60,
     "total": 100
   },
   {
     "label": "hevc10:65",
-    "exact_match_vs_raw": 0,
-    "exact_value_correct": 0,
+    "exact_match_vs_raw": 23,
+    "exact_value_correct": 51,
     "total": 100
   }
 ]

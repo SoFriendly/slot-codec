@@ -7,17 +7,21 @@ from slot_codec.bench import measure_kv_fidelity
 from slot_codec.cli import main as cli_main
 from slot_codec.codecs import (
     PRESETS,
+    _choose_hevc_frame_dims,
     _hevc_decode_cmd,
     _hevc_encode_cmd,
     auto_decode_slot,
     available_backends,
+    decode_hevc10,
     decode_progressive,
     decode_slot,
+    encode_hevc10,
     encode_slot,
     hevc_videotoolbox_available,
     inspect_container,
     zstd_available,
 )
+from slot_codec.vt_native import native_videotoolbox_available
 from slot_codec.slot_format import make_synthetic_slot, parse_slot
 
 
@@ -116,11 +120,43 @@ class SlotCodecTests(unittest.TestCase):
         self.assertIn("main10", nv_enc)
         self.assertIn("constqp", nv_enc)
         self.assertIn("-qp", nv_enc)
+        self.assertIn("-bf", nv_enc)
+        self.assertIn("pc", nv_enc)
         nv_dec = _hevc_decode_cmd("nvenc")
         self.assertIn("cuda", nv_dec)
         self.assertIn("balanced", PRESETS)
         self.assertEqual(PRESETS["balanced"][:2], ("hevc10", 65))
         self.assertIsInstance(available_backends(), dict)
+        # CTU-64 alignment + <=0.65 MPix sweet-spot frame budget
+        w1, h1 = _choose_hevc_frame_dims(512, 4096, frame_h=512)
+        self.assertEqual((w1, h1), (512, 512))
+        w2, h2 = _choose_hevc_frame_dims(2048, 4096, frame_h=512)
+        self.assertEqual(w2 % 64, 0)
+        self.assertEqual(h2 % 64, 0)
+        self.assertLessEqual(w2 * h2, 655360)
+
+    @unittest.skipUnless(zstd_available(), "zstd CLI not installed")
+    def test_crc32_detects_corrupt_archive(self):
+        enc = bytearray(encode_slot("q4-block32-zstd", self.blob, parsed=self.parsed))
+        enc[-1] ^= 0xFF
+        with self.assertRaises(ValueError):
+            decode_slot("q4-block32-zstd", bytes(enc))
+
+    @unittest.skipUnless(
+        zstd_available() and native_videotoolbox_available(),
+        "Native VideoToolbox or zstd not available",
+    )
+    def test_native_vt_and_ffmpeg_interoperability(self):
+        enc_native = encode_hevc10(self.blob, parsed=self.parsed, quality=75, backend="videotoolbox", use_native=True)
+        dec_native = decode_hevc10(enc_native, backend="videotoolbox")
+        fid = measure_kv_fidelity(self.blob, dec_native, self.parsed)
+        self.assertTrue(fid["shell_exact"])
+        self.assertGreater(fid["mean_cosine"], 0.99)
+        # Verify standard Annex-B interoperability: native VT output decodes cleanly via ffmpeg CPU
+        dec_cpu = decode_hevc10(enc_native, backend="cpu")
+        fid_cpu = measure_kv_fidelity(self.blob, dec_cpu, self.parsed)
+        self.assertTrue(fid_cpu["shell_exact"])
+        self.assertGreater(fid_cpu["mean_cosine"], 0.99)
 
     @unittest.skipUnless(zstd_available(), "zstd CLI not installed")
     def test_cli_compress_inspect_decompress_and_watch(self):
